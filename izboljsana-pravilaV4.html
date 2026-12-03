@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Izboljšana pravila V4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Postavitev: lepljiva glava s časovnim trakom; levo pravila in nastavitve,
+     desno prizor z avti → razčlenitev odločitve → graf → dnevnik → izid. */
+  --bg: #edf0f4;
+  --surface: #ffffff;
+  --surface-2: #f3f5f8;
+  --ink: #0f1b2d;
+  --ink-2: #42526a;
+  --muted: #647289;
+  --line: #dce2ea;
+  --line-2: #c2ccd8;
+  --sun: #e89611;
+  --grid: #2f6fd6;
+  --base: #a7b2c1;
+  --good: #0b7a3b;
+  --bad: #c42b2b;
+  --glass: rgba(255, 255, 255, .6);
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r: 14px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a0f17; --surface: #121924; --surface-2: #19222f; --ink: #edf1f6; --ink-2: #b7c2d0;
+    --muted: #8a97aa; --line: #253041; --line-2: #36455a; --sun: #c98500; --grid: #4b8df0;
+    --base: #5d6c80; --good: #3fbf74; --bad: #ef6b6b; --glass: rgba(255, 255, 255, .22);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a0f17; --surface: #121924; --surface-2: #19222f; --ink: #edf1f6; --ink-2: #b7c2d0;
+  --muted: #8a97aa; --line: #253041; --line-2: #36455a; --sun: #c98500; --grid: #4b8df0;
+  --base: #5d6c80; --good: #3fbf74; --bad: #ef6b6b; --glass: rgba(255, 255, 255, .22);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--grid); outline-offset: 2px; border-radius: 6px; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ---------- glava ---------- */
+.top {
+  position: sticky; top: 0; z-index: 30;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.top-in {
+  max-width: 1320px; margin: 0 auto; padding: 12px 20px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px;
+}
+.transport { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; flex: 1 1 100%; min-width: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.play {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 13px;
+  border: 0; border-radius: 10px; background: var(--ink); color: var(--surface);
+  font-weight: 600; font-size: 14px; cursor: pointer;
+}
+.play:hover { background: color-mix(in srgb, var(--ink) 86%, var(--grid)); }
+.play svg { width: 12px; height: 12px; fill: currentColor; }
+.clock { flex: none; min-width: 118px; line-height: 1.15; }
+.clock b { display: block; font-family: var(--font-mono); font-weight: 600; font-size: 17px; font-variant-numeric: tabular-nums; }
+.clock span { font-size: 12px; color: var(--muted); }
+.scrub { flex: 1 1 220px; min-width: 120px; }
+.scrub input { width: 100%; margin: 0; display: block; -webkit-appearance: none; appearance: none; background: transparent; height: 26px; cursor: pointer; }
+.scrub input::-webkit-slider-runnable-track {
+  height: 8px; border-radius: 4px;
+  background: linear-gradient(to right, var(--line-2) 0 var(--a, 0%), var(--ink-2) var(--a, 0%) var(--d, 100%), var(--line-2) var(--d, 100%) 100%);
+}
+.scrub input::-moz-range-track {
+  height: 8px; border-radius: 4px;
+  background: linear-gradient(to right, var(--line-2) 0 var(--a, 0%), var(--ink-2) var(--a, 0%) var(--d, 100%), var(--line-2) var(--d, 100%) 100%);
+}
+.scrub input::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-top: -6px; border-radius: 50%;
+  background: var(--surface); border: 3px solid var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+}
+.scrub input::-moz-range-thumb {
+  width: 14px; height: 14px; border-radius: 50%; background: var(--surface); border: 3px solid var(--ink);
+}
+.scrub .ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: -2px; }
+
+/* ---------- mreža strani ---------- */
+.wrap {
+  max-width: 1320px; margin: 0 auto; padding: 18px 20px 44px;
+  display: grid; grid-template-columns: 304px minmax(0, 1fr); gap: 18px; align-items: start;
+}
+.col { display: grid; gap: 18px; min-width: 0; }
+@media (max-width: 1080px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); min-width: 0; }
+.card > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 14px 16px 0; }
+.card h2 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 17.5px; letter-spacing: -0.01em; }
+.card .sub { color: var(--muted); font-size: 12.5px; }
+.card .body { padding: 12px 16px 16px; }
+.lede { margin: 0 0 12px; font-size: 14px; color: var(--ink-2); max-width: 68ch; }
+.lede b { color: var(--ink); font-weight: 600; }
+
+/* ---------- kontrole ---------- */
+.group { margin: 14px 0 2px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.group:first-child { margin-top: 0; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 38px; }
+.row > label, .row > .lbl { font-size: 13.5px; color: var(--ink-2); line-height: 1.25; }
+.row.stack { flex-direction: column; align-items: stretch; gap: 6px; margin-bottom: 4px; }
+.row.stack .seg { display: flex; }
+.row.stack .seg button { flex: 1 1 0; }
+.row small { display: block; font-size: 11.5px; color: var(--muted); }
+select {
+  width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 9px;
+  background: var(--surface); font-size: 13.5px;
+}
+.stepper {
+  flex: none; display: inline-grid; grid-template-columns: 30px 66px 30px; align-items: stretch; height: 32px;
+  border: 1px solid var(--line-2); border-radius: 9px; overflow: hidden; background: var(--surface);
+}
+.stepper button { border: 0; background: var(--surface-2); font: 600 16px/1 var(--font-mono); cursor: pointer; padding: 0; }
+.stepper button:hover { background: var(--line); }
+.stepper button:disabled { color: var(--line-2); cursor: default; background: var(--surface-2); }
+.stepper output { display: grid; place-items: center; font: 500 13px var(--font-mono); font-variant-numeric: tabular-nums; }
+.seg { flex: none; display: inline-flex; border: 1px solid var(--line-2); border-radius: 9px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: transparent; padding: 6px 9px; font-size: 12.5px; font-weight: 500; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button:hover { background: var(--surface-2); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.ghost {
+  width: 100%; height: 34px; margin-top: 8px; border: 1px solid var(--line-2); border-radius: 9px;
+  background: var(--surface); font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.ghost:hover { background: var(--surface-2); }
+.hint { margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+/* ---------- prizor ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.chip {
+  display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 9px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--surface-2); font-size: 11.5px; color: var(--muted); letter-spacing: .02em;
+}
+.chip b { font: 600 13px var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.scene-box { margin: 12px 12px 0; border-radius: 12px 12px 0 0; overflow-x: auto; background: #0b1430; }
+.scene-box svg { display: block; width: 100%; min-width: 560px; height: auto; }
+.scene-box text { font-family: var(--font-body); fill: #fff; paint-order: stroke; stroke: rgba(7, 12, 26, .62); stroke-width: 5px; stroke-linejoin: round; }
+.scene-box .val { font-family: var(--font-mono); font-weight: 600; }
+.flow { stroke-dasharray: 7 13; stroke-linecap: round; animation: flow .9s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -20; } }
+
+.bays { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0 12px 14px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 12px 12px; overflow: hidden; }
+.bay { position: relative; padding: 0 12px 12px; background: var(--surface-2); min-width: 0; }
+.bay + .bay { border-left: 1px solid var(--line); }
+@media (max-width: 760px) {
+  .bays { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bay:nth-child(3) { border-left: 0; }
+  .bay:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+.bay svg { display: block; width: 100%; height: auto; }
+.bay h3 { position: absolute; top: 9px; left: 52px; right: 8px; margin: 0; font-family: var(--font-display); font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; }
+.bay .desc { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.3; }
+.stub { stroke: var(--line-2); stroke-width: 4; stroke-linecap: butt; }
+.stub.on.s-sun, .cable.on.s-sun { stroke: var(--sun); }
+.stub.on.s-grid, .cable.on.s-grid { stroke: var(--grid); }
+.cable { stroke: var(--line-2); stroke-width: 3; fill: none; stroke-linecap: round; }
+.stub.on, .cable.on { stroke-dasharray: 5 7; animation: flow2 .7s linear infinite; }
+@keyframes flow2 { to { stroke-dashoffset: -12; } }
+.chg-box { fill: var(--surface); stroke: var(--line-2); stroke-width: 1.5; }
+.chg-post { fill: var(--line-2); }
+.chg-led { fill: var(--line-2); }
+.chg-led.s-sun { fill: var(--sun); } .chg-led.s-grid { fill: var(--grid); }
+.gnd { stroke: var(--line-2); stroke-width: 1.5; }
+.car-empty { fill: var(--surface); }
+.car-base { fill: var(--base); } .car-sun { fill: var(--sun); } .car-grid { fill: var(--grid); }
+.car-fill rect { transition: x .35s ease, width .35s ease; }
+.car-out { fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linejoin: round; }
+.car-win { fill: var(--glass); }
+.car-wheel { fill: var(--ink); } .car-hub { fill: var(--surface-2); }
+.car { transition: opacity .3s ease, transform .5s ease; }
+.car.away { opacity: .22; }
+.car.gone { opacity: .55; transform: translateX(14px); }
+.now { margin: 3px 0 0; min-height: 20px; font-size: 13px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.now b { font: 600 13px var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--line-2); display: inline-block; }
+.dot.s-sun { background: var(--sun); } .dot.s-grid { background: var(--grid); } .dot.s-base { background: var(--base); }
+.socline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 4px; }
+.socline b { font-family: var(--font-display); font-weight: 750; font-size: 28px; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.socline span { font-size: 12px; color: var(--muted); }
+.mix { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 12px; color: var(--ink-2); }
+.mix span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.mix b { font: 500 12px var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* ---------- grafi ---------- */
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--ink-2); margin: 0 0 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.key { display: inline-block; width: 14px; height: 10px; border-radius: 2px; }
+.key.k-base { background: var(--base); } .key.k-sun { background: var(--sun); } .key.k-grid { background: var(--grid); }
+.key.k-pv { height: 0; border-top: 2px solid var(--sun); border-radius: 0; }
+.key.k-load { height: 0; border-top: 2px solid var(--ink-2); border-radius: 0; }
+.key.k-sur { background: color-mix(in srgb, var(--sun) 34%, transparent); }
+.chart-box { position: relative; overflow-x: auto; }
+.chart-box svg { display: block; }
+.chart-box text, .curve text { font-family: var(--font-body); font-size: 11.5px; fill: var(--muted); }
+.t-ink { fill: var(--ink) !important; } .t-ink2 { fill: var(--ink-2) !important; }
+.t-b { font-weight: 600; } .t-mono { font-family: var(--font-mono) !important; font-variant-numeric: tabular-nums; }
+.g-hair { stroke: var(--line); stroke-width: 1; } .g-axis { stroke: var(--line-2); stroke-width: 1; }
+.g-mark { stroke: var(--ink-2); stroke-width: 1; }
+.win { fill: var(--surface-2); }
+.pv-area { fill: var(--sun); opacity: .12; } .pv-line { fill: none; stroke: var(--sun); stroke-width: 2; stroke-linejoin: round; }
+.ld-line { fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-linejoin: round; }
+.sur { fill: var(--sun); opacity: .34; }
+.b-base { fill: var(--base); } .b-sun { fill: var(--sun); } .b-grid { fill: var(--grid); }
+.cursor { fill: var(--ink); opacity: .08; pointer-events: none; }
+.cursor-top { fill: var(--ink); pointer-events: none; }
+.hit { fill: transparent; cursor: pointer; }
+.tip {
+  position: absolute; z-index: 5; pointer-events: none; min-width: 230px; padding: 9px 11px; border-radius: 10px;
+  background: var(--ink); color: var(--surface); font-size: 12px; line-height: 1.5; box-shadow: 0 6px 20px rgba(0, 0, 0, .22);
+}
+.tip[hidden] { display: none; }
+.tip b { font-family: var(--font-mono); font-weight: 600; }
+.tip .tl { display: flex; justify-content: space-between; gap: 14px; }
+.tip .tl span:first-child { opacity: .78; }
+.tip hr { border: 0; border-top: 1px solid color-mix(in srgb, var(--surface) 24%, transparent); margin: 5px 0; }
+
+.curve svg { display: block; width: 100%; height: auto; }
+.cv-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cv-dot { fill: var(--ink); stroke: var(--surface); stroke-width: 2; }
+.cv-title { margin: 12px 0 2px; font-size: 12.5px; color: var(--ink-2); font-weight: 500; }
+.status { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-2); min-height: 36px; }
+.status b { font-family: var(--font-mono); font-weight: 600; color: var(--ink); }
+
+/* ---------- tabele ---------- */
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 1180px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.tbl-box { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 8px 8px; text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { font-size: 11.5px; font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--line-2); vertical-align: bottom; white-space: normal; line-height: 1.25; }
+tbody td { border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+tbody td:first-child { font-family: var(--font-body); font-weight: 600; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr.grp td { font-family: var(--font-body); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-top: 14px; border-bottom: 1px solid var(--line-2); }
+.ok { color: var(--good); font-family: var(--font-body); font-size: 12px; font-weight: 600; margin-left: 6px; }
+.tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); font: 500 11px var(--font-body); color: var(--muted); }
+.meter { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; width: 100%; }
+.meter i { flex: 1 1 60px; max-width: 150px; min-width: 40px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; display: block; }
+.meter i u { display: block; height: 100%; border-radius: 4px; background: var(--sun); transition: width .25s ease; }
+.meter span { min-width: 54px; text-align: right; }
+.take { margin: 0 0 10px; font-size: 14px; color: var(--ink-2); max-width: 70ch; }
+.take b { color: var(--ink); font-weight: 600; }
+.src { margin: 10px 0 0; font-size: 12px; color: var(--muted); max-width: 80ch; }
+
+#predpostavke { scroll-margin-top: 96px; }
+.notes { margin: 0; padding: 0 0 0 18px; font-size: 13.5px; color: var(--ink-2); max-width: 86ch; display: grid; gap: 6px; }
+.notes b { color: var(--ink); font-weight: 600; }
+footer.foot { max-width: 1320px; margin: 0 auto; padding: 0 20px 36px; font-size: 12px; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .flow, .stub.on, .cable.on { animation: none; }
+  .car, .car-fill rect, .meter i u { transition: none; }
+}
+
+/* ---------- pravila ---------- */
+.rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: r; }
+.rules li {
+  position: relative; padding: 9px 10px 9px 42px; border: 1px solid var(--line); border-radius: 10px;
+  font-size: 13px; line-height: 1.4; color: var(--ink-2); background: var(--surface); counter-increment: r;
+  transition: background .2s ease, border-color .2s ease;
+}
+.rules li::before {
+  content: counter(r); position: absolute; left: 10px; top: 9px; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; font: 600 12px var(--font-mono); color: var(--ink-2);
+  background: var(--surface-2); border: 1px solid var(--line-2);
+}
+.rules li b { display: block; color: var(--ink); font-weight: 600; }
+.rules li.fired { border-color: var(--ink); background: var(--surface-2); }
+.rules li.fired::before { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+
+/* ---------- avti ---------- */
+.bays.n1 { grid-template-columns: minmax(0, 1fr); }
+.bays.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bays.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bays.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 760px) { .bays.n3, .bays.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.bay { cursor: pointer; }
+.bay svg { max-width: 250px; }
+.bay:hover { background: color-mix(in srgb, var(--surface-2) 60%, var(--surface)); }
+.bay.sel { background: var(--surface); box-shadow: inset 0 0 0 2px var(--ink); }
+.bay .slack { margin: 6px 0 0; font-size: 11.5px; color: var(--muted); }
+
+/* ---------- razčlenitev odločitve ---------- */
+.decide { margin: 0 12px 14px; padding: 12px 14px 14px; border: 1px solid var(--line-2); border-radius: 12px; }
+.decide-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin-bottom: 10px; }
+.decide-head h3 { margin: 0; font-family: var(--font-display); font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; }
+.decide-head .tag { margin-left: 0; font-size: 12px; padding: 2px 8px; color: var(--surface); background: var(--ink); border-color: var(--ink); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1240px) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } .step::after { display: none; } }
+.steps[hidden] { display: none; }
+.step { position: relative; min-width: 0; padding: 10px 12px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+.step .k { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.step .v { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 5px 0 4px; font: 600 19px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; }
+.step .t { display: block; font-size: 12px; line-height: 1.4; color: var(--ink-2); }
+.step.out { background: var(--surface); border-color: var(--ink); }
+.step:not(:last-child)::after {
+  content: ""; position: absolute; right: -10px; top: 50%; margin-top: -5px;
+  border-left: 7px solid var(--line-2); border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+}
+@media (max-width: 860px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .step::after { display: none; } }
+@media (max-width: 480px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+.decide-msg { margin: 0; font-size: 14px; color: var(--ink-2); }
+.decide-msg[hidden] { display: none; }
+.tag[hidden] { display: none; }
+
+/* ---------- graf, dnevnik, izid ---------- */
+.key.k-fc { height: 0; border-top: 2px solid var(--ink-2); border-radius: 0; }
+.b-ink { fill: var(--ink); }
+.log-box { max-height: 318px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.log-box thead th { position: sticky; top: 0; background: var(--surface); z-index: 1; padding-top: 9px; }
+.log-box th:first-child, .log-box td:first-child { padding-left: 12px; }
+.log-box th:last-child, .log-box td:last-child { padding-right: 12px; }
+.log-box tbody td:first-child { font-family: var(--font-mono); font-weight: 500; }
+.log-box tbody tr { cursor: pointer; }
+.log-box tbody tr:hover td { background: var(--surface-2); }
+.log-box tbody tr.cur td { background: var(--surface-2); font-weight: 600; }
+.log-box tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--ink); }
+.log-box td .dot { margin-right: 6px; }
+.tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1240px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tile { min-width: 0; padding: 11px 12px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+.tile .k { font-size: 12px; color: var(--muted); }
+.tile .v { margin-top: 3px; font-family: var(--font-display); font-weight: 750; font-size: 24px; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile .t { margin-top: 3px; font-size: 11.5px; color: var(--ink-2); line-height: 1.35; }
+@media (prefers-reduced-motion: reduce) { .rules li { transition: none; } }
+
+/* ---------- izboljšana pravila ---------- */
+.chg { display: inline-block; margin-left: 4px; padding: 0 6px; border: 1px solid var(--line-2); border-radius: 6px;
+       font: 500 10.5px/1.5 var(--font-body); color: var(--muted); vertical-align: 1px; white-space: nowrap; }
+.rules li.fired .chg { border-color: var(--muted); }
+.rules li.off { color: var(--muted); }
+.rules li.off b { color: var(--ink-2); }
+.switch { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 0; border: 0; background: none;
+          cursor: pointer; font-size: 12.5px; font-weight: 500; color: var(--ink-2); }
+.switch .track { position: relative; flex: none; width: 36px; height: 20px; border-radius: 10px; background: var(--line-2); transition: background .2s ease; }
+.switch .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+                        background: var(--surface); transition: transform .2s ease; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+.switch[aria-checked="true"] .track { background: var(--ink); }
+.switch[aria-checked="true"] .track::after { transform: translateX(16px); }
+.step .v span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .switch .track, .switch .track::after { transition: none; } }
+.step .v.two { font-size: 15px; gap: 3px 7px; }
+
+/* ---------- načini polnjenja, časi, dnevnik dogodkov ---------- */
+.ic { width: 13px; height: 13px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.rules .ml { display: flex; align-items: flex-start; gap: 6px; margin-top: 4px; }
+.rules .ml .ic { margin-top: 2px; }
+.rules .ml b { display: inline; font-weight: 600; color: var(--ink); }
+.tri { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px;
+       border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface-2); }
+.tri:focus-within { outline: 2px solid var(--grid); outline-offset: 2px; }
+.tri button:focus-visible { outline: none; }
+.tri-thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 999px;
+             background: var(--ink); transition: transform .25s ease; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
+.tri[data-pos="1"] .tri-thumb { transform: translateX(100%); }
+.tri[data-pos="2"] .tri-thumb { transform: translateX(200%); }
+.tri button { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+              min-width: 0; height: 44px; padding: 0 2px; border: 0; border-radius: 999px; background: transparent;
+              font-size: 11.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; white-space: nowrap; transition: color .2s ease; }
+.tri button .ic { width: 14px; height: 14px; }
+.tri button[aria-checked="true"] { color: var(--surface); }
+.row .switch { margin-top: 0; flex: none; }
+.mbadge { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 1px 7px; border: 1px solid var(--line-2);
+          border-radius: 999px; font: 500 11px/1.5 var(--font-body); color: var(--ink-2); background: var(--surface); vertical-align: 2px; white-space: nowrap; }
+.mbadge .ic { width: 11px; height: 11px; }
+.log-box td.note, .log-box th.note { white-space: normal; text-align: left; min-width: 220px; line-height: 1.4; }
+.log-box td { vertical-align: top; }
+.log-box td.batt b { display: block; font-weight: 600; }
+.log-box td.batt small { display: block; font-size: 11.5px; color: var(--muted); }
+.log-box td.mode { white-space: normal; min-width: 96px; }
+.log-box { max-height: 400px; }
+.log-box td.note { font-family: var(--font-body); font-size: 12.5px; color: var(--ink-2); }
+.log-box td.mode { font-family: var(--font-body); }
+.log-box td.mode span { display: inline-flex; align-items: flex-start; gap: 5px; }
+.log-box td.mode .ic { margin-top: 2px; }
+.log-box th:nth-child(2), .log-box th:nth-child(3), .log-box th:nth-child(4),
+.log-box td.car, .log-box td.ev, .log-box td.mode { text-align: left; }
+.log-box td.ev, .log-box td.car { font-family: var(--font-body); }
+.log-box tbody tr.ev-dep td.ev { font-weight: 600; }
+.log-box tbody tr.cur-ev td { background: var(--surface-2); }
+.log-box tbody tr.cur-ev td:first-child { box-shadow: inset 3px 0 0 var(--ink); }
+.st { display: inline-flex; align-items: center; gap: 5px; margin: 0 6px 3px 0; padding: 1px 8px 1px 6px; border-radius: 999px;
+      border: 1px solid var(--line-2); background: var(--surface); font: 600 11.5px/1.6 var(--font-body); color: var(--ink); white-space: nowrap; }
+.st .ic { width: 12px; height: 12px; }
+.st-good { border-color: color-mix(in srgb, var(--good) 55%, transparent); }
+.st-good .ic { color: var(--good); }
+.st-bad { border-color: var(--bad); }
+.st-bad .ic { color: var(--bad); }
+.pl-dep { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.key.k-pl { width: 0; height: 12px; border-left: 1.5px dashed var(--ink-2); border-radius: 0; }
+@media (prefers-reduced-motion: reduce) { .tri-thumb, .tri button { transition: none; } }
+
+/* ---------- stikalo načina pod avtom ---------- */
+.bay { container-type: inline-size; }
+.bay h3 { pointer-events: none; }
+.bay-sel { pointer-events: auto; padding: 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: inherit; cursor: pointer; border-radius: 4px; }
+.bay-mode { display: flex; align-items: center; gap: 8px; margin: 6px 0 4px; }
+.tri-bay { flex: 1 1 auto; max-width: 300px; background: var(--surface); }
+.tri-bay button { height: 40px; gap: 1px; font-size: 11px; }
+.tri-bay button .ic { width: 14px; height: 14px; }
+.mname { display: none; min-width: 0; font-size: 11.5px; font-weight: 600; line-height: 1.25; color: var(--ink-2); }
+@container (max-width: 270px) {
+  .tri-bay { flex: 0 0 114px; }
+  .tri-bay button { height: 30px; }
+  .tri-bay .tl { display: none; }
+  .tri-bay button .ic { width: 15px; height: 15px; }
+  .mname { display: block; }
+}
+
+/* ---------- dnevnik polnilnic ---------- */
+.log-cars { max-height: none; }
+.log-cars thead th { white-space: normal; vertical-align: bottom; }
+.log-cars th:nth-child(-n+3), .log-cars td.tm, .log-cars th:nth-child(4) { text-align: left; }
+.log-cars td.car b { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+                     background: var(--surface-2); border: 1px solid var(--line-2); font: 600 13px var(--font-mono); }
+.log-cars td.tm b { display: block; font-weight: 600; }
+.log-cars td.tm small { display: block; font-size: 11.5px; color: var(--muted); }
+.log-cars tbody tr.st-wait td:not(.note):not(.car) { color: var(--muted); }
+.log-cars tbody tr.st-wait td.note { color: var(--muted); }
+.log-cars tbody tr.sel td { background: var(--surface-2); }
+.log-cars tbody tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--ink); }
+.log-cars td { padding-top: 10px; padding-bottom: 10px; }
+
+/* ---------- V3: priključek, časovni bloki, vrsta ---------- */
+.a-hotel { fill: var(--base); opacity: .55; }
+.a-cars { fill: var(--grid); opacity: .85; }
+.a-over { fill: var(--bad); opacity: .45; }
+.cap-line { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.fuse-line { stroke: var(--ink-2); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.blk { stroke: none; }
+.blk-1 { fill: color-mix(in srgb, var(--ink) 78%, var(--surface)); }
+.blk-2 { fill: color-mix(in srgb, var(--ink) 56%, var(--surface)); }
+.blk-3 { fill: color-mix(in srgb, var(--ink) 34%, var(--surface)); }
+.blk-4 { fill: color-mix(in srgb, var(--ink) 18%, var(--surface)); }
+.blk-5 { fill: color-mix(in srgb, var(--ink) 8%, var(--surface)); }
+.blk-t { font: 600 9.5px var(--font-mono) !important; pointer-events: none; }
+.blk-t1, .blk-t2 { fill: var(--surface) !important; }
+.blk-t3, .blk-t4, .blk-t5 { fill: var(--ink) !important; }
+.tgt-line { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.q-mark { fill: var(--ink-2); }
+.key.k-hotel { background: color-mix(in srgb, var(--base) 55%, transparent); }
+.key.k-cap { height: 0; border-top: 2px solid var(--ink); border-radius: 0; }
+.key.k-fuse { height: 0; border-top: 1.5px dashed var(--ink-2); border-radius: 0; }
+.key.k-over { background: color-mix(in srgb, var(--bad) 45%, transparent); }
+.key.k-blk { width: 30px; background: linear-gradient(to right, color-mix(in srgb, var(--ink) 78%, var(--surface)) 0 20%, color-mix(in srgb, var(--ink) 56%, var(--surface)) 20% 40%, color-mix(in srgb, var(--ink) 34%, var(--surface)) 40% 60%, color-mix(in srgb, var(--ink) 18%, var(--surface)) 60% 80%, color-mix(in srgb, var(--ink) 8%, var(--surface)) 80% 100%); }
+.key.k-tgt { height: 0; border-top: 1.5px dashed var(--ink); border-radius: 0; }
+.key.k-q { height: 4px; background: var(--ink-2); }
+.car-tgt { stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 3 2.5; }
+.chg-led.s-q { fill: var(--muted); }
+.dot.s-q { background: transparent; border: 2px solid var(--muted); }
+.qbadge { position: absolute; top: 34px; left: 52px; z-index: 1; display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px 1px 6px;
+          border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); font: 600 11px/1.6 var(--font-body); color: var(--ink); white-space: nowrap; pointer-events: none; }
+.qbadge[hidden] { display: none; }
+.qbadge .ic { width: 12px; height: 12px; }
+.qbadge.over { border-color: var(--bad); }
+.qbadge.over .ic { color: var(--bad); }
+.chip.over { border-color: var(--bad); }
+.chip.over b { color: var(--bad); }
+.log-box td.mode small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--muted); }
+.log-box td.note .st { vertical-align: 1px; }
+.step .v { font-size: 17px; }
+.step.out .v { font-size: 16px; }
+.step .v.two { font-size: 14px; }
+.bay-mode { flex-wrap: wrap; row-gap: 2px; }
+/* ---------- V4: prednost ---------- */
+.prio-btn { display: inline-flex; align-items: center; gap: 5px; height: 26px; margin: 0 0 4px; padding: 0 11px 0 9px;
+            border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); color: var(--ink-2);
+            font: 600 11.5px/1 var(--font-body); cursor: pointer; }
+.prio-btn .ic { width: 13px; height: 13px; }
+.prio-btn:hover { border-color: var(--ink-2); color: var(--ink); }
+.prio-btn[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.prio-btn[aria-checked="true"] .ic { fill: currentColor; }
+.prio-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="top-in">
+    <h1 class="sr-only">Izboljšana pravila V4</h1>
+    <div class="transport">
+      <button class="play" id="play" type="button" aria-label="Predvajaj potek noči">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path id="play-ico" d="M2 1l9 5-9 5z"/></svg><span id="play-txt">Predvajaj</span>
+      </button>
+      <div class="clock"><b id="clock">–</b><span id="clock-sub">–</span></div>
+      <div class="scrub">
+        <input type="range" id="step" min="0" max="127" step="1" value="0" aria-label="Čas, po 15 minut">
+        <div class="ends"><span>12.00 · 1. dan</span><span>20.00 · 2. dan</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="col">
+    <section class="card" aria-labelledby="h-rules">
+      <header><h2 id="h-rules">Izboljšana pravila V4</h2><span class="sub">vsakih 15 minut znova</span></header>
+      <div class="body">
+        <ol class="rules" id="rules">
+          <li id="rule-1"><b>Sonce ima prednost. <span class="chg">dopolnjeno</span></b>Avto polni s presežkom, kadar ga je vsaj 1,4 kW. Šibkejše sonce porabi le skupaj z omrežjem.</li>
+          <li id="rule-2"><b>Napoved se uči iz meritev.</b>Izmerjeno sonce primerja z napovedjo. Po treh urah dnevne svetlobe zaupa meritvam.</li>
+          <li id="rule-3"><b>Iz omrežja le primanjkljaj, v cenejšem bloku. <span class="chg">dopolnjeno</span></b>Zanesljivi del kupi počasi, v najnižjem časovnem bloku omrežnine in ko hotel porabi najmanj, pod dogovorjeno močjo. Negotovi del počaka na jutro.</li>
+          <li id="rule-4"><b>Vsakih 15 minut preveri znova. <span class="chg">dopolnjeno</span></b>Če časa zmanjkuje, poveča moč. Čez dogovorjeno moč sme le avto, ki odide v manj kot dveh urah, čez varovalke nikoli.</li>
+          <li id="rule-5"><b>Ko moči ni dovolj za vse. <span class="chg">dopolnjeno</span></b>Najprej nujni avti, po rezervi do odhoda, nato avti s prednostjo. Ostali se izmenjujejo na 30 minut. Kdor ne dobi vsaj 1,4 kW, čaka v vrsti.</li>
+          <li id="rule-6"><b>Mirno vklapljanje. <span class="chg">novo</span></b>Najmanj 6 A (1,4 kW) na avto. S soncem začne, ko presežek zdrži 15 minut; kratek upad premosti omrežje do 30 minut.</li>
+          <li id="rule-7"><b>Gost izbere način in cilj. <span class="chg">dopolnjeno</span></b>
+            <span class="ml"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13C3 7 7 3 13 3c0 6-4 10-10 10zM3 13l5.5-5.5"/></svg><span><b>Zeleno:</b> samo sonce, brez omrežja.</span></span>
+            <span class="ml"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M5 13.5h6M2.5 5h11M2.5 5L1 9.5h3zM13.5 5L12 9.5h3z"/></svg><span><b>Uravnoteženo:</b> pravila 1–6.</span></span>
+            <span class="ml"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l5 2v4.1c0 3.1-2.1 5.2-5 6.3-2.9-1.1-5-3.2-5-6.3V3.8z"/></svg><span><b>Zajamčen minimum:</b> pod 50 % takoj polni s polno močjo, nato po pravilih 1–6.</span></span>
+            <span class="ml"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h9M8 4.5L11.5 8 8 11.5M13.5 3v10"/></svg><span><b>Ciljni SoC:</b> polni le do izbranega deleža baterije, na primer 80 %.</span></span>
+            <span class="ml"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg><span><b>Prednost:</b> polni takoj s polno močjo, pred avti, ki se izmenjujejo; sonce porabi, ko je, a nanj ne čaka. Nujnih avtov ne prehiti. <span class="chg">novo</span></span></span>
+          </li>
+        </ol>
+        <p class="hint">Označena so pravila, ki jih je izbrani avto uporabil v izbranih 15 minutah. Način izbereš za vsak avto s stikalom pod njegovo sliko.</p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-scn">
+      <header><h2 id="h-scn">Scenarij</h2><span class="sub">nastavi in opazuj</span></header>
+      <div class="body">
+        <div class="row" style="min-height:0"><label for="preset" style="flex:none">Prednastavitev</label></div>
+        <select id="preset">
+          <option value="osnovni">Napoved drži (osnovni)</option>
+          <option value="obljuba">Napoved obljubi sonce, pride oblačno</option>
+          <option value="prestroga">Napoved oblačna, a sije sonce</option>
+          <option value="stirje">Štirje avti, spremenljivo vreme</option>
+          <option value="vrsta">Omejen priključek: 4 avti, 6 kW</option>
+          <option value="zima">Zima: dragi časovni bloki</option>
+          <option value="prednost">Prednost: Avto B v zimskem večeru</option>
+          <option value="vrstaP">Prednost v vrsti: 4 avti, 6 kW</option>
+          <option value="cilj">Ciljni SoC 80 in 90 %</option>
+          <option value="prej">Gost odide prej</option>
+          <option value="minimum">Z zajamčenim minimumom</option>
+          <option value="en">En sam avto</option>
+          <option value="poletje">Poletni dan</option>
+          <option value="po-meri">Po meri</option>
+        </select>
+
+        <p class="group">Vreme</p>
+        <div class="row stack"><span class="lbl" id="l-fc">Napoved</span>
+          <div class="seg" role="group" aria-labelledby="l-fc" data-key="forecast">
+            <button type="button" id="f-jasno" data-val="jasno">jasno</button>
+            <button type="button" id="f-sprem" data-val="spremenljivo">spremenljivo</button>
+            <button type="button" id="f-oblacno" data-val="oblacno">oblačno</button>
+          </div>
+        </div>
+        <div class="row stack"><span class="lbl" id="l-wx">V resnici</span>
+          <div class="seg" role="group" aria-labelledby="l-wx" data-key="weather">
+            <button type="button" id="w-jasno" data-val="jasno">jasno</button>
+            <button type="button" id="w-sprem" data-val="spremenljivo">spremenljivo</button>
+            <button type="button" id="w-oblacno" data-val="oblacno">oblačno</button>
+          </div>
+        </div>
+        <button class="ghost" id="shuffle" type="button">Premešaj oblake</button>
+
+        <p class="group">Avti</p>
+        <div class="row"><span class="lbl">Število avtov</span>
+          <div class="stepper" data-key="n"><button type="button" id="n-dn" aria-label="Manj avtov">−</button><output id="n-out"></output><button type="button" id="n-up" aria-label="Več avtov">+</button></div>
+        </div>
+        <div class="row stack"><span class="lbl" id="l-sel">Izbrani avto</span>
+          <div class="seg" role="group" aria-labelledby="l-sel" data-key="sel" id="sel-seg"></div>
+        </div>
+        <div class="row"><span class="lbl">Prihod<small id="arr-act"></small></span>
+          <div class="stepper" data-key="arr"><button type="button" id="arr-dn" aria-label="Prihod prej">−</button><output id="arr-out"></output><button type="button" id="arr-up" aria-label="Prihod pozneje">+</button></div>
+        </div>
+        <div class="row"><span class="lbl">Odhod<small id="dep-act">naslednji dan</small></span>
+          <div class="stepper" data-key="dep"><button type="button" id="dep-dn" aria-label="Odhod prej">−</button><output id="dep-out"></output><button type="button" id="dep-up" aria-label="Odhod pozneje">+</button></div>
+        </div>
+        <div class="row"><span class="lbl">SoC ob prihodu</span>
+          <div class="stepper" data-key="soc0"><button type="button" id="soc0-dn" aria-label="Manj napolnjen">−</button><output id="soc0-out"></output><button type="button" id="soc0-up" aria-label="Bolj napolnjen">+</button></div>
+        </div>
+        <div class="row"><span class="lbl">Ciljni SoC<small>do koliko naj polni</small></span>
+          <div class="stepper" data-key="target"><button type="button" id="target-dn" aria-label="Nižji cilj">−</button><output id="target-out"></output><button type="button" id="target-up" aria-label="Višji cilj">+</button></div>
+        </div>
+
+        <p class="group">Časi prihodov in odhodov</p>
+        <div class="row"><span class="lbl" id="l-timing">Odstopanja od napovedi<small>do ±30 min, redko do ±1 h</small></span>
+          <button type="button" class="switch" id="timing" role="switch" aria-checked="true" aria-labelledby="l-timing"><span class="track"></span><span id="timing-txt">vklopljeno</span></button>
+        </div>
+        <button class="ghost" id="shuffle-times" type="button">Premešaj čase</button>
+
+        <p class="group">Hotel</p>
+        <div class="row stack"><span class="lbl" id="l-season">Letni čas</span>
+          <div class="seg" role="group" aria-labelledby="l-season" data-key="season">
+            <button type="button" id="s-zima" data-val="zima">zima</button>
+            <button type="button" id="s-jesen" data-val="jesen">jesen</button>
+            <button type="button" id="s-poletje" data-val="poletje">poletje</button>
+          </div>
+        </div>
+        <div class="row"><span class="lbl">Sončna elektrarna</span>
+          <div class="stepper" data-key="kWp"><button type="button" id="kwp-dn" aria-label="Manjša elektrarna">−</button><output id="kWp-out"></output><button type="button" id="kwp-up" aria-label="Večja elektrarna">+</button></div>
+        </div>
+        <div class="row"><span class="lbl">Poraba hotela<small>povprečna moč</small></span>
+          <div class="stepper" data-key="loadAvg"><button type="button" id="load-dn" aria-label="Manjša poraba">−</button><output id="loadAvg-out"></output><button type="button" id="load-up" aria-label="Večja poraba">+</button></div>
+        </div>
+
+        <p class="group">Priključek</p>
+        <div class="row stack"><span class="lbl" id="l-fuse">Varovalke<small id="fuse-kw"></small></span>
+          <div class="seg" role="group" aria-labelledby="l-fuse" data-key="fuseA">
+            <button type="button" data-val="16">16 A</button>
+            <button type="button" data-val="20">20 A</button>
+            <button type="button" data-val="25">25 A</button>
+            <button type="button" data-val="32">32 A</button>
+          </div>
+        </div>
+        <div class="row"><span class="lbl">Dogovorjena moč, blok 1<small>samo v višji sezoni</small></span>
+          <div class="stepper" data-key="ag1"><button type="button" id="ag1-dn" aria-label="Manjša dogovorjena moč v bloku 1">−</button><output id="ag1-out"></output><button type="button" id="ag1-up" aria-label="Večja dogovorjena moč v bloku 1">+</button></div>
+        </div>
+        <div class="row"><span class="lbl">Dogovorjena moč, bloki 2–5</span>
+          <div class="stepper" data-key="ag2"><button type="button" id="ag2-dn" aria-label="Manjša dogovorjena moč v blokih 2 do 5">−</button><output id="ag2-out"></output><button type="button" id="ag2-up" aria-label="Večja dogovorjena moč v blokih 2 do 5">+</button></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card" aria-labelledby="h-scene">
+      <header>
+        <h2 id="h-scene">Hotel, sonce in avti</h2>
+        <span class="sub">klik na avto pokaže njegovo odločanje</span>
+        <div class="chips">
+          <span class="chip">Sonce <b id="c-pv">–</b></span>
+          <span class="chip">Hotel <b id="c-load">–</b></span>
+          <span class="chip">Presežek <b id="c-sur">–</b></span>
+          <span class="chip">Napoved <b id="c-fc">–</b></span>
+          <span class="chip">V resnici <b id="c-wx">–</b></span>
+          <span class="chip">Blok <b id="c-blk">–</b></span>
+          <span class="chip" id="chip-draw">Odjem / dogovorjena <b id="c-draw">–</b></span>
+        </div>
+      </header>
+      <div class="scene-box">
+        <svg id="scene" viewBox="0 0 1000 314" role="img" aria-labelledby="scene-title">
+          <title id="scene-title">Hotel s sončno elektrarno, priključek na omrežje in vodnika do polnilnic</title>
+          <defs>
+            <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+              <stop id="skyTop" offset="0" stop-color="#070e26"/>
+              <stop id="skyBot" offset="1" stop-color="#17234d"/>
+            </linearGradient>
+            <radialGradient id="glowG" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#ffb24a" stop-opacity=".9"/>
+              <stop offset="1" stop-color="#ffb24a" stop-opacity="0"/>
+            </radialGradient>
+            <mask id="moonM">
+              <circle cx="905" cy="62" r="17" fill="#fff"/>
+              <circle cx="914" cy="55" r="15" fill="#000"/>
+            </mask>
+          </defs>
+          <rect width="1000" height="240" fill="url(#skyG)"/>
+          <ellipse id="glow" cx="700" cy="240" rx="460" ry="150" fill="url(#glowG)" opacity="0"/>
+          <g id="stars" fill="#fff">
+            <circle cx="40" cy="30" r="1.4"/><circle cx="150" cy="56" r="1.1"/><circle cx="196" cy="22" r="1.6"/>
+            <circle cx="262" cy="70" r="1.2"/><circle cx="336" cy="34" r="1.3"/><circle cx="412" cy="58" r="1"/>
+            <circle cx="474" cy="20" r="1.5"/><circle cx="548" cy="76" r="1.1"/><circle cx="612" cy="36" r="1.4"/>
+            <circle cx="684" cy="64" r="1.2"/><circle cx="742" cy="24" r="1.6"/><circle cx="806" cy="88" r="1"/>
+            <circle cx="846" cy="40" r="1.3"/><circle cx="962" cy="30" r="1.2"/><circle cx="984" cy="96" r="1.1"/>
+            <circle cx="232" cy="104" r="1"/><circle cx="584" cy="112" r="1.2"/><circle cx="726" cy="122" r="1"/>
+          </g>
+          <rect id="moon" x="880" y="36" width="50" height="50" fill="#e9eefb" mask="url(#moonM)"/>
+          <g id="sun" transform="translate(760,60)">
+            <circle r="46" fill="#ffd36b" opacity=".26"/>
+            <circle r="21" fill="#ffc531"/>
+          </g>
+          <path id="ridgeFar" d="M0 240V168l70-36 58 38 68-62 66 52 76-38 70 54 70-36 70 42 80-58 78 46 70-60 80 52 70-26 74 36v68z"/>
+          <path id="ridgeNear" d="M0 240v-34l90-20 90 26 110-22 130 24 140-18 130 20 130-22 100 18 80-12v40z"/>
+          <g id="clouds">
+            <g transform="translate(640,74)"><ellipse rx="62" ry="17"/><ellipse cx="-30" cy="-12" rx="30" ry="15"/><ellipse cx="18" cy="-16" rx="36" ry="19"/></g>
+            <g transform="translate(852,128)"><ellipse rx="70" ry="16"/><ellipse cx="-26" cy="-13" rx="32" ry="15"/><ellipse cx="24" cy="-15" rx="34" ry="17"/></g>
+            <g transform="translate(250,58)"><ellipse rx="56" ry="15"/><ellipse cx="-22" cy="-11" rx="28" ry="13"/><ellipse cx="20" cy="-13" rx="30" ry="15"/></g>
+            <g transform="translate(480,116)"><ellipse rx="48" ry="13"/><ellipse cx="14" cy="-11" rx="26" ry="13"/></g>
+          </g>
+          <rect id="ground" y="236" width="1000" height="78" fill="#0d1424"/>
+
+          <!-- daljnovodni steber -->
+          <g stroke="#8a99b2" stroke-width="2.6" stroke-linecap="round" fill="none">
+            <path d="M78 236L91 96M112 236L99 96M91 96h8M62 116h66M70 140h50M82.6 186h24.8"/>
+            <path d="M78 236l29.4-50M112 236l-29.4-50M82.6 186l20.5-46M107.4 186l-20.5-46M86.9 140l14-24M103.1 140l-14-24" stroke-width="1.6"/>
+          </g>
+          <path d="M128 116Q214 178 300 152" stroke="#63728c" stroke-width="2.4" fill="none"/>
+          <path id="wireFlow" class="flow" d="M128 116Q214 178 300 152" stroke="#5c9dff" stroke-width="4.5" fill="none"/>
+          <path d="M95 236V298" stroke="#5c9dff" stroke-width="5" opacity=".9"/>
+          <text x="95" y="80" text-anchor="middle" font-size="19" font-weight="600">Omrežje</text>
+          <text id="wireVal" class="val" x="216" y="130" text-anchor="middle" font-size="18"></text>
+
+          <!-- hotel s sončno elektrarno -->
+          <rect id="hotelWall" x="300" y="150" width="200" height="86" fill="#252f47"/>
+          <rect id="hotelRoof" x="294" y="144" width="212" height="7" fill="#161d30"/>
+          <g id="wins" fill="#ffd27a">
+            <rect x="314" y="164" width="22" height="20"/><rect x="350" y="164" width="22" height="20"/><rect x="386" y="164" width="22" height="20"/><rect x="422" y="164" width="22" height="20"/><rect x="458" y="164" width="22" height="20"/>
+            <rect x="314" y="198" width="22" height="20"/><rect x="350" y="198" width="22" height="20"/><rect x="422" y="198" width="22" height="20"/><rect x="458" y="198" width="22" height="20"/>
+          </g>
+          <rect x="386" y="200" width="22" height="36" fill="#141b2e"/>
+          <g fill="#17305f" stroke="#7b9bd1" stroke-width="1">
+            <path d="M304 144h34l8-22h-34z"/><path d="M343 144h34l8-22h-34z"/><path d="M382 144h34l8-22h-34z"/><path d="M421 144h34l8-22h-34z"/><path d="M460 144h34l8-22h-34z"/>
+          </g>
+          <g id="pvGlint" stroke="#ffd98a" stroke-width="2" stroke-linecap="round" opacity="0">
+            <path d="M313 133h26M352 133h26M391 133h26M430 133h26M469 133h26"/>
+          </g>
+          <text id="pvVal" class="val" x="404" y="108" text-anchor="middle" font-size="19"></text>
+
+          <!-- vodnika do polnilnic -->
+          <path d="M506 148H522V266" stroke="#f0a83a" stroke-width="5" fill="none" opacity=".4" id="feedBase"/>
+          <path id="feedFlow" class="flow" d="M506 148H522V266" stroke="#ffc04d" stroke-width="5" fill="none"/>
+          <path id="railSunBase" d="M20 266H980" stroke="#f0a83a" stroke-width="7" stroke-linecap="round" opacity=".3"/>
+          <path id="railSunFlow" class="flow" d="M522 266H980M522 266H20" stroke="#ffc04d" stroke-width="7" fill="none"/>
+          <path d="M20 298H980" stroke="#5c9dff" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+          <text id="railSunCap" x="976" y="257" text-anchor="end" font-size="17.5"></text>
+          <text id="railGridCap" x="976" y="289" text-anchor="end" font-size="17.5">omrežje · do 3,7 kW na avto</text>
+        </svg>
+      </div>
+      <div class="bays" id="bays"></div>
+
+      <div class="decide" aria-live="polite">
+        <div class="decide-head">
+          <h3 id="d-title">–</h3>
+          <span class="tag" id="d-rule"></span>
+        </div>
+        <ol class="steps" id="d-steps">
+          <li class="step"><span class="k">1 · Koliko manjka do cilja</span><b class="v" id="st1-v"></b><span class="t" id="st1-t"></span></li>
+          <li class="step"><span class="k">2 · Koliko bo dalo sonce</span><b class="v" id="st2-v"></b><span class="t" id="st2-t"></span></li>
+          <li class="step"><span class="k">3 · Primanjkljaj za omrežje</span><b class="v" id="st3-v"></b><span class="t" id="st3-t"></span></li>
+          <li class="step"><span class="k">4 · Prosto na priključku</span><b class="v" id="st4-v"></b><span class="t" id="st4-t"></span></li>
+          <li class="step out"><span class="k">5 · Odločitev teh 15 minut</span><b class="v" id="st5-v"></b><span class="t" id="st5-t"></span></li>
+        </ol>
+        <p class="decide-msg" id="d-msg" hidden></p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-strip">
+      <header><h2 id="h-strip">Sonce, priključek in baterije</h2><span class="sub">po 15 minut · klik premakne čas</span></header>
+      <div class="body">
+        <div class="legend">
+          <span><i class="key k-fc"></i>napovedan presežek sonca</span>
+          <span><i class="key k-sur"></i>dejanski presežek sonca</span>
+        </div>
+        <div class="legend">
+          <span><i class="key k-hotel"></i>hotel iz omrežja</span>
+          <span><i class="key k-grid"></i>avti iz omrežja</span>
+          <span><i class="key k-cap"></i>dogovorjena moč</span>
+          <span><i class="key k-fuse"></i>varovalke</span>
+          <span><i class="key k-over"></i>nad dogovorjeno močjo</span>
+          <span><i class="key k-blk"></i>časovni blok 1–5: izrazitejši je dražji</span>
+        </div>
+        <div class="legend">
+          <span><i class="key k-base"></i>v bateriji ob prihodu</span>
+          <span><i class="key k-sun"></i>napolnjeno s sonca</span>
+          <span><i class="key k-grid"></i>napolnjeno iz omrežja</span>
+          <span><i class="key k-pl"></i>napovedan odhod</span>
+          <span><i class="key k-tgt"></i>ciljni SoC</span>
+          <span><i class="key k-q"></i>v vrsti</span>
+          <span>★ prednost</span>
+          <span>višina vrstice = polna baterija, 16 kWh</span>
+        </div>
+        <div class="chart-box" id="strip-box"><svg id="strip"></svg><div class="tip" id="tip" hidden></div></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-log">
+      <header><h2 id="h-log">Dnevnik polnilnic</h2><span class="sub" id="log-sub"></span></header>
+      <div class="body">
+        <div class="log-box log-cars" id="log-box"><table>
+          <thead><tr><th>Polnilnica</th><th>Čas prihoda</th><th>Čas odhoda</th><th>Način polnjenja</th><th>Baterija ob prihodu</th><th>Baterija ob odhodu</th><th class="note">Opombe</th></tr></thead>
+          <tbody id="log-tbody"></tbody>
+        </table></div>
+        <p class="hint">Vrstica se izpolni, ko avto pride, in dopolni, ko odide. Opombe povedo, ali je avto čakal v vrsti. Klik na vrstico izbere avto.</p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-res">
+      <header><h2 id="h-res">Izid dneva</h2><span class="sub">celotno okno, vsi avti</span></header>
+      <div class="body">
+        <div class="tiles" id="tiles"></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-notes">
+      <header><h2 id="h-notes">Predpostavke simulacije</h2></header>
+      <div class="body">
+        <ul class="notes">
+          <li><b>Okolje sledi 9. poglavju disertacije</b> M. Dorokhove (EPFL, 2021): Citroën C-Zero z baterijo 16 kWh, polnjenje do 3,7 kW, sonce najprej pokrije hotel, vračanja v omrežje (V2G) ni. Razlike: 15-minutni korak namesto urnega, avto sme v istem koraku polniti s sonca in iz omrežja, prihodi in odhodi padejo kamorkoli, vsak gost izbere način in cilj.</li>
+          <li><b>15 minut, ker tako meri števec.</b> Slovenska omrežnina od leta 2024 obračunava moč po 15-minutnih povprečjih. Odjem v grafu je povprečje koraka.</li>
+          <li><b>Časovni bloki in dogovorjena moč.</b> Delovni dan po veljavni razdelitvi: 7–14 in 16–20 visoka obremenitev, 6–7, 14–16 in 20–22 srednja, 22–6 nizka. V višji sezoni (november–februar) so to bloki 1, 2 in 3, v nižji 2, 3 in 4. Dogovorjena moč je za vsak blok svoja; bloki 2–5 imajo v simulaciji eno vrednost. Preseganje se dodatno obračuna, zato ga pravila dopustijo le avtu, ki kmalu odide. Vikendi in prazniki niso zajeti.</li>
+          <li><b>Varovalke so trda meja.</b> 3 × 16 A je 11,0 kW, 3 × 20 A 13,8 kW, 3 × 25 A 17,3 kW, 3 × 32 A 22,1 kW. Sonce, ki ga hotel porabi sam, ne teče skozi priključek in se ne šteje v odjem.</li>
+          <li><b>Najmanj 6 A.</b> Standard IEC 61851-1 ne dovoli polnjenja pod 6 A, kar je pri enofaznem polnjenju 1,4 kW. Avto, ki ne dobi vsaj toliko, čaka v vrsti, kot pri polnilnicah z dinamičnim upravljanjem moči. Zadnji del baterije lahko polni krajši del koraka.</li>
+          <li><b>Vrstni red.</b> Načrt najprej rezervira sonce in prihodnjo moč za avto z najmanj rezerve. Zdajšnjo moč razdeli v treh krogih: nujni avti (manj kot 2 h rezerve ali varnostno pravilo) dobijo, kar morajo; nato vsak drug avto 1,4 kW, dokler jih gre; preostanek po vrsti. Za nujnimi pridejo na vrsto avti s prednostjo, po rezervi; med ostalimi je prvi tisti, ki najdlje ni dobil omrežja, avto pa mesto obdrži 30 minut.</li>
+          <li><b>Prednost.</b> Gost lahko za svoj avto vklopi prednost (na primer plačljivo hitro polnjenje ali avto osebja). Tak avto je pri soncu in pri moči priključka takoj za nujnimi, kupuje s polno močjo takoj, ne v cenejšem bloku, in ne čaka na jutranje sonce. Čez dogovorjeno moč ne sme, nujnih avtov ne prehiti. Podobno delujejo prednostni profili pri Virta Preconnect in namen PriorityCharging v OCPP 2.1. Na 400 dneh s privzetim priključkom (3 × 25 A, 7 in 10 kW) je avto s prednostjo dosegel cilj v 3,1 h namesto 15,1 h; s sonca je dobil 0,66 namesto 1,59 kWh, v dražjih blokih 1–2 je kupil 5,7 namesto 1,9 kWh, največja 15-min moč se je dvignila s 7,8 na 8,2 kW, vsi drugi avti so še vedno dosegli cilj. Pri trdi meji 8 kW in štirih avtih čez noč (400 noči) je avto s prednostjo poln v 4,1 h namesto 8,7 h, drugi avti pa v vrsti čakajo v povprečju 121 min namesto 59 min (z dvema avtoma s prednostjo 186 min); najslabši drugi avto odpelje s 77 % namesto 79 %. Prednost torej stane predvsem denar in čakanje drugih, njihovo baterijo ob odhodu skoraj ne zmanjša.</li>
+          <li><b>Mirno vklapljanje.</b> Avto začne s soncem, ko je presežek nad 1,4 kW zdržal 15 minut. Če avto že polni in sonce za hip pade, ga omrežje z 1,4 kW premosti največ 30 minut. Tako polnilnica ne preklaplja ob vsakem oblaku.</li>
+          <li><b>Napoved se uči, negotovi del počaka.</b> Kot v prejšnji različici: meritve današnje dnevne svetlobe po treh urah nadomestijo napoved, primanjkljaj, ki ga sonce ne bi pokrilo niti ob jasnem nebu, je zanesljivi del, razlika do jasnega neba počaka na jutro.</li>
+          <li><b>Naključni časi in razlog za nepoln odhod.</b> Prihod in odhod odstopata od napovedi: v 90 % primerov do ±30 min, sicer do ±1 h. Polnilnica pozna le napovedani odhod. Če avto ne doseže cilja, simulacija razloži zakaj: odšel prej (ob napovedanem času bi bil na cilju), zeleno, premalo časa, omejitev priključka ali napaka polnilnice.</li>
+          <li><b>Preizkus.</b> Na 4000 naključnih potekih (1–4 avti, vsi načini, 30 % avtov s prednostjo, cilji 60–100 %, varovalke 16–32 A, dogovorjena moč 3–22 kW) ni bilo nobene napake polnilnice; noben avto ni polnil pod 1,4 kW (razen zadnjega dela baterije) in avti niso nikoli dvignili odjema nad varovalke. V primerjavi s prejšnjo različico (1500 dni, 3 × 25 A, 7 in 10 kW) je lastna raba sonca 81,1 → 80,6 %, s sonca v avto 3,00 → 2,85 kWh na avto: toliko stanejo najmanj 6 A in mirno vklapljanje. Pri trdi meji 8 kW in štirih avtih čez noč (400 noči) je najslabši avto odpeljal z 96 %, samo po rezervi 97 %, samo izmenično 90 %; najdaljše čakanje brez prekinitve (95. percentil) 30 min, samo po rezervi 90 min.</li>
+          <li><b>Profili sonca in porabe so sintetični,</b> ne izmerjeni.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</main>
+<footer class="foot">Demo za predstavitev. Simulacija teče v brskalniku, brez povezave s strežnikom.</footer>
+
+<script>
+(function () {
+'use strict';
+/* ------------------------------------------------------------------
+   Izboljšana pravila V4: polnjenje več avtov ob hotelski sončni elektrarni
+   Okolje sledi 9. poglavju disertacije M. Dorokhove (EPFL 2021); sonce najprej
+   pokrije hotel, vračanja v omrežje ni. Novo v V3: 15-minutni koraki, najmanj
+   6 A (1,4 kW) na avto, zamik zagona in premostitev upada sonca, ciljni SoC,
+   slovenski časovni bloki, dogovorjena moč in varovalke priključka.
+   Novo v V4: prednost za posamezen avto (za nujnimi, pred izmenjevanjem).
+------------------------------------------------------------------- */
+const CAR = { C: 16, Pmax: 3.7 };                   // Citroën C-Zero, kot v disertaciji (16 A enofazno)
+const H0 = 12;                                      // okno se začne ob 12.00 prvega dne
+const SPH = 4, DT = 0.25;                           // 4 koraki na uro, korak = 15 min
+const NS = 32 * SPH;                                // 128 korakov: 12.00 (1. dan) – 20.00 (2. dan)
+const EPS = 1e-6;
+const P_MIN = 1.4;                                  // najmanjša moč polnjenja: 6 A enofazno (IEC 61851-1)
+const P_LOW = 1.4;                                  // počasno polnjenje iz omrežja
+const DAY_MIN = 0.3;                                // korak šteje kot dnevna svetloba, če bi jasno nebo dalo vsaj toliko [kW]
+const LEARN_H = 3;                                  // po toliko urah dnevne svetlobe pravila zaupajo meritvam
+const FLOOR = 0.5;                                  // zajamčen minimum: 50 % baterije
+const URGENT_H = 2;                                 // avto z manj rezerve je nujen [h]
+const ROT_STEPS = 2;                                // nenujni avti se izmenjujejo vsakih 30 min
+const BRIDGE_STEPS = 2;                             // kratek upad sonca premosti omrežje največ 30 min
+const MODES = ['green', 'bal', 'min'];              // zeleno, uravnoteženo, zajamčen minimum
+const FUSES = { 16: 11.0, 20: 13.8, 25: 17.3, 32: 22.1 };   // 3 × I × 230 V [kW]
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const SEASONS = {
+  zima:    { sr: 8.0, ss: 16.5, peak: 0.42, high: true },   // višja sezona omrežnine (nov.–feb.)
+  jesen:   { sr: 7.0, ss: 18.5, peak: 0.68, high: false },
+  poletje: { sr: 5.5, ss: 20.5, peak: 0.85, high: false },
+};
+const LOAD_SHAPE_RAW = [0.55, 0.52, 0.50, 0.50, 0.52, 0.60, 0.85, 1.30, 1.40, 1.15, 0.95, 1.00,
+                        1.20, 1.15, 0.90, 0.85, 0.90, 1.05, 1.45, 1.60, 1.50, 1.20, 0.90, 0.68];
+const LOAD_MEAN = LOAD_SHAPE_RAW.reduce((s, v) => s + v, 0) / 24;
+const LOAD_SHAPE = LOAD_SHAPE_RAW.map(v => v / LOAD_MEAN);
+const CBAR = { jasno: 0.965, spremenljivo: 0.6, oblacno: 0.2 };
+const stepHod = s => (H0 + s / SPH) % 24;                         // ura dneva na začetku koraka
+const dayIdx = s => (H0 + s / SPH) < 24 ? 0 : 1;
+
+/* Proizvodnja ob jasnem nebu (delež nazivne moči) ob uri dneva t (decimalno). */
+function clearSkyAt(t, season) {
+  const s = SEASONS[season];
+  if (t <= s.sr || t >= s.ss) return 0;
+  return s.peak * Math.pow(Math.sin(Math.PI * (t - s.sr) / (s.ss - s.sr)), 1.25);
+}
+/* Značilen potek porabe hotela ob uri t (linearno med urnimi vrednostmi). */
+function loadShapeAt(t) {
+  const x = t - 0.5, i = ((Math.floor(x) % 24) + 24) % 24, f = x - Math.floor(x);
+  return LOAD_SHAPE[i] * (1 - f) + LOAD_SHAPE[(i + 1) % 24] * f;
+}
+/* Slovenski časovni blok omrežnine za delovni dan (velja do konca 2026):
+   7–14 in 16–20 visoka, 6–7, 14–16 in 20–22 srednja, 22–6 nizka obremenitev.
+   Višja sezona: bloki 1, 2, 3; nižja sezona: 2, 3, 4. */
+function tariffBlock(hod, high) {
+  const h = Math.floor(hod);
+  const peak = (h >= 7 && h < 14) || (h >= 16 && h < 20);
+  const mid = h === 6 || (h >= 14 && h < 16) || (h >= 20 && h < 22);
+  return (peak ? 1 : mid ? 2 : 3) + (high ? 0 : 1);
+}
+
+/* Profili po 15-minutnih korakih in podatki, ki jih pozna napoved. */
+function buildProfiles(scn) {
+  const rnd = mulberry32(scn.seed * 7919 + 13);
+  const pv = [], load = [], surplus = [], fc = [], expLoad = [], clear = [], block = [], hg = [];
+  let c = 0.45 + 0.5 * rnd();
+  for (let s = 0; s < NS; s++) {
+    const tMid = (stepHod(s) + DT / 2) % 24;
+    const u = rnd(), v = rnd();
+    let cloud;
+    if (scn.weather === 'jasno') cloud = 0.93 + 0.07 * u;
+    else if (scn.weather === 'oblacno') cloud = 0.12 + 0.16 * u;
+    else { c = Math.min(1, Math.max(0.2, c + (u - 0.5) * 0.375)); cloud = c; }
+    clear[s] = scn.kWp * clearSkyAt(tMid, scn.season);
+    pv[s] = clear[s] * cloud;
+    load[s] = scn.loadAvg * loadShapeAt(tMid) * (0.94 + 0.12 * v);
+    surplus[s] = Math.max(pv[s] - load[s], 0);
+    hg[s] = Math.max(load[s] - pv[s], 0);                       // hotel iz omrežja (dejansko)
+    expLoad[s] = scn.loadAvg * loadShapeAt(tMid);
+    fc[s] = Math.max(clear[s] * CBAR[scn.forecast] - expLoad[s], 0);
+    block[s] = tariffBlock(stepHod(s), SEASONS[scn.season].high);
+  }
+  return { pv, load, surplus, fc, expLoad, clear, block, hg, cbar: CBAR[scn.forecast] };
+}
+
+/* Pravilo 2: napoved se uči iz meritev današnjih korakov dnevne svetlobe. */
+function estimate(prof, t, opt) {
+  let meas = 0, clr = 0, n = 0;
+  for (let k = 0; k <= t; k++) {
+    if (dayIdx(k) === dayIdx(t) && prof.clear[k] > DAY_MIN) { meas += prof.pv[k]; clr += prof.clear[k]; n++; }
+  }
+  const w = opt.learn ? Math.min(1, n / (LEARN_H * SPH)) : 0;
+  const cObs = clr > 0 ? Math.min(1, meas / clr) : prof.cbar;
+  const cE = w * cObs + (1 - w) * prof.cbar;
+  const cO = cE + (1 - w) * (1 - cE);
+  const fcE = [], fcO = [], hgE = [];
+  for (let k = 0; k < NS; k++) {
+    const today = dayIdx(k) === dayIdx(t);
+    const ce = today ? cE : prof.cbar;
+    const co = opt.defer ? (today ? cO : 1) : ce;
+    fcE[k] = Math.max(prof.clear[k] * ce - prof.expLoad[k], 0);
+    fcO[k] = Math.max(prof.clear[k] * co - prof.expLoad[k], 0);
+    hgE[k] = Math.max(prof.expLoad[k] - prof.clear[k] * ce, 0);   // pričakovan odjem hotela iz omrežja
+  }
+  return { w, cObs, cE, cO, nObs: n, fcE, fcO, hgE };
+}
+
+/* Naključno odstopanje od napovedanega časa [min]: običajno do ±30 min, v 10 % primerov 31–60 min. */
+function timeDev(rnd) {
+  const big = rnd() < 0.1, u = rnd(), s = rnd() < 0.5 ? -1 : 1;
+  return big ? s * (31 + Math.floor(u * 30)) : Math.round((u * 2 - 1) * 30);
+}
+function drawDevs(seed, n) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const rnd = mulberry32(seed * 104729 + i * 7919 + 1);
+    out.push({ a: timeDev(rnd), d: timeDev(rnd) });
+  }
+  return out;
+}
+
+/* Kaj polnilnica ve v koraku t: od kdaj je avto priklopljen in do kdaj računa nanj. */
+function view(c, t) {
+  const start = Math.max(c.A, 15 * t);
+  const over = t >= c.dP;
+  const dEff = over ? t + 1 : c.dP;
+  const f0 = (Math.min(15 * t + 15, dEff * 15) - start) / 15;
+  return { start, over, dEff, f0 };
+}
+const presence = (c, t) => Math.max(0, Math.min(c.Dm, 15 * t + 15) - Math.max(c.A, 15 * t)) / 15;
+
+/* Načrt enega avta v koraku t. Količine v načrtu so energije [kWh] na korak.
+   ctx: availNow, availE, availO (sonce), capLeft (prosta moč pod dogovorjeno mejo po korakih),
+        planned, expLoad, block, opt */
+function decideCar(t, v, need, E, car, ctx) {
+  const P = CAR.Pmax, opt = ctx.opt, green = car.mode === 'green';
+  const hrs = [], fr = [];
+  for (let k = t; k < v.dEff; k++) { hrs.push(k); fr.push(k === t ? v.f0 : 1); }
+  const H = hrs.length, dt = q => DT * fr[q];
+  // Pravilo 1: sonce šteje le, če ga je vsaj 1,4 kW (6 A)
+  const usable = x => (x >= P_MIN - 1e-9 ? x : 0);
+  // prednost (ne zeleni avto): sonce porabi, ko je, a na prihodnje sonce ne čaka
+  const rush = car.prio && !green;
+  const e = hrs.map((k, q) => rush && q > 0 ? 0 : usable(Math.min(k === t ? ctx.availNow : ctx.availE[k], P)) * dt(q));
+  const o = hrs.map((k, q) => rush && q > 0 ? 0 : Math.max(e[q], usable(Math.min(k === t ? ctx.availNow : ctx.availO[k], P)) * dt(q)));
+  let left = need;
+  const sunPlan = e.map(x => { const y = Math.min(x, left); left -= y; return y; });
+  const sunE = need - left;
+  let leftO = need;
+  o.forEach(x => { leftO -= Math.min(x, leftO); });
+  const sunO = need - leftO;
+  const gridNeed = need - sunE;
+  // prosta moč iz omrežja pod dogovorjeno mejo; pod 1,4 kW avto ne more polniti iz omrežja
+  const gcap = hrs.map(k => { const g = Math.min(P, Math.max(0, ctx.capLeft[k])); return g >= P_MIN - 1e-9 ? g : 0; });
+  const alloc = new Array(H).fill(0);
+  let deferred = 0, firm = 0, p = 0, chosen = [];
+  if (!green) {
+    // Pravilo 3: negotovi del počaka na jutro, a le toliko, kolikor ga lahko dokupi počasi
+    let lateCap = 0;
+    for (let q = 1; q < H; q++) if (o[q] > 0) lateCap += Math.min(P_LOW, gcap[q]) * dt(q);
+    deferred = opt.defer && !car.prio ? Math.min(Math.max(0, sunO - sunE), lateCap, gridNeed) : 0;   // prednost ne odlaša
+    firm = gridNeed - deferred;
+    // zanesljivi del: najcenejši časovni bloki, nato najnižja pričakovana poraba hotela in drugih avtov
+    const roomE = sunPlan.map((x, q) => Math.max(0, Math.min(P * dt(q) - x, (x > 0 ? Math.max(gcap[q], Math.min(P, Math.max(0, ctx.capLeft[hrs[q]]))) : gcap[q]) * dt(q))));
+    const cand = hrs.map((k, q) => q).filter(q => roomE[q] > 0.05 * dt(q));
+    if (firm > EPS && cand.length) {
+      const hAvail = cand.reduce((s, q) => s + dt(q), 0);
+      p = car.prio ? P : Math.min(P, Math.max(P_LOW, firm / hAvail));   // prednost: polna moč
+      const proj = q => ctx.expLoad[hrs[q]] + (opt.coord ? ctx.planned[hrs[q]] : 0);
+      const order = car.prio ? cand.slice()                       // prednost: čim prej, ne v cenejšem bloku
+        : cand.slice().sort((a, b) => ctx.block[hrs[b]] - ctx.block[hrs[a]] || proj(a) - proj(b) || a - b);
+      let fl = firm;
+      for (const q of order) {
+        if (fl <= EPS) break;
+        const x = Math.min(p * dt(q), roomE[q], fl);
+        alloc[q] = x; fl -= x;
+      }
+      chosen = hrs.filter((k, q) => alloc[q] > EPS);
+    }
+  }
+  // odločitev za ta korak
+  const dt0 = dt(0), sun = sunPlan[0];
+  // Pravilo 4: toliko mora napolniti zdaj, da preostanek še ujame odhod pri prosti moči pod dogovorjeno mejo
+  let futCap = 0;
+  for (let q = 1; q < H; q++) futCap += gcap[q] * dt(q);
+  const must = green ? 0 : Math.max(0, need - futCap);
+  const floorLvl = Math.min(FLOOR, car.target) * CAR.C;
+  const floorWant = car.mode === 'min' && E < floorLvl - EPS ? Math.min(P * dt0, floorLvl - E, need) : 0;
+  const room = green ? 0 : Math.max(0, Math.min(P * dt0 - sun, need - sun));
+  const gFirm = alloc[0];
+  const gSafe = Math.min(room, Math.max(0, must - sun));
+  const gFloor = Math.min(room, Math.max(0, floorWant - sun));
+  const grid = Math.min(room, Math.max(gFirm, gSafe, gFloor));
+  const why = grid <= 0.005 * dt0 ? null : gFloor >= grid - 1e-9 && gFloor > Math.max(gFirm, gSafe) + 0.005 * dt0 ? 'floor'
+            : gSafe > 0.005 * dt0 ? 'safety' : 'firm';
+  let sunSteps = 0;
+  for (let q = 1; q < H; q++) if (sunPlan[q] > 0) sunSteps++;
+  return { sun: sun / dt0, grid: grid / dt0, mustR: gSafe / dt0, why, need, mode: car.mode, target: car.target,
+           Dh: (v.dEff * 15 - v.start) / 60, f0: v.f0, over: v.over, start: v.start,
+           sunNow: Math.min(ctx.availNow, P), sunE, sunO, sunHours: sunSteps / SPH, gridNeed, firm, deferred, p,
+           chosen, must, floorWant, sunPlan, alloc, hrs, fr };
+}
+
+/* Celoten potek.
+   cars: { arr, dep, soc0, target, mode, devA, devD }
+   site: { fuse (kW), ag1 (dogovorjena moč v bloku 1), ag2 (v blokih 2–5) } */
+function runRules(prof, cars, site, options) {
+  const opt = Object.assign({ learn: true, defer: true, coord: true, cf: true, order: 'v3', hyst: true, prio: true }, options || {});
+  const P = CAR.Pmax, ST = site || { fuse: FUSES[25], ag1: 7, ag2: 10 };
+  const softCap = prof.block.map(b => Math.min(b === 1 ? ST.ag1 : ST.ag2, ST.fuse));
+  const cs = cars.map(c => {
+    const dP = (24 - H0 + c.dep) * SPH;                            // napovedan odhod (korak)
+    return { dP, mode: c.mode || 'bal', soc0: c.soc0, target: c.target || 1, prio: !!c.prio,
+             A: Math.max(0, (c.arr - H0) * 60 + (c.devA || 0)),
+             Dm: Math.min(NS * 15, dP * 15 + (c.devD || 0)) };
+  });
+  const N = cs.length;
+  const E = cs.map(c => c.soc0 * CAR.C);
+  const out = cs.map(c => ({ A: c.A, Dm: c.Dm, dP: c.dP, mode: c.mode, soc0: c.soc0, target: c.target, prio: c.prio,
+    a: Math.floor(c.A / 15), d: Math.ceil(c.Dm / 15),
+    evPv: new Array(NS).fill(0), evGrid: new Array(NS).fill(0), pres: new Array(NS).fill(0),
+    e: new Array(NS).fill(null), eEnd: new Array(NS).fill(null), trace: new Array(NS).fill(null),
+    fullMin: null, waitMin: 0, stops: 0, hardLimited: false }));
+  const lastKW = new Array(N).fill(0), bridge = new Array(N).fill(0);
+  const lastGrid = out.map(o => o.a), runSteps = new Array(N).fill(0), prevGrid = new Array(N).fill(false);   // za izmenjevanje: kdaj je avto nazadnje dobil omrežje
+  const est = new Array(NS), site_ = { grid: new Array(NS).fill(0), softCap, overSteps: 0, maxOver: 0 };
+  for (let t = 0; t < NS; t++) {
+    const es = estimate(prof, t, opt);
+    est[t] = { w: es.w, cObs: es.cObs, cE: es.cE, cO: es.cO, nObs: es.nObs };
+    const active = [];
+    cs.forEach((c, i) => {
+      const pf = presence(c, t);
+      out[i].pres[t] = pf;
+      if (pf <= 0) return;
+      out[i].e[t] = E[i];
+      if (c.target * CAR.C - E[i] > 0.01) active.push(i);
+      else out[i].trace[t] = { full: true, sun: 0, grid: 0, kW: 0, need: 0, mode: c.mode, target: c.target };
+    });
+    const V = {};
+    active.forEach(i => { V[i] = view(cs[i], t); });
+    const needOf = i => cs[i].target * CAR.C - E[i];
+    const slack = i => V[i].f0 * DT + (V[i].dEff - t - 1) * DT - needOf(i) / P;
+    const bySlack = list => list.slice().sort((i, k) => slack(i) - slack(k) || i - k);
+    const hotelNow = prof.hg[t];
+    /* Načrtovanje: avti po vrsti rezervirajo sonce in prihodnjo moč priključka (najprej tisti z najmanj rezerve).
+       Vsak načrtuje, kot da bi zdaj lahko polnil; kdo dejansko dobi zdajšnjo moč, odloči razdelitev spodaj. */
+    const plan = order => {
+      const capLeft = softCap.map((c, k) => c - (k === t ? hotelNow : es.hgE[k]));
+      const ctx = { availNow: prof.surplus[t], availE: es.fcE.slice(), availO: es.fcO.slice(), capLeft,
+                    planned: new Array(NS).fill(0), expLoad: prof.expLoad, block: prof.block, opt };
+      const decs = {};
+      order.forEach(i => {
+        const c = cs[i], v = V[i], need = needOf(i), green = c.mode === 'green';
+        let taken = 0;
+        for (let k = t + 1; k < v.dEff; k++) taken += es.fcE[k] - ctx.availE[k];
+        const limitedNow = Math.min(ctx.availNow, P) < Math.min(prof.surplus[t], P) - 1e-6;
+        const dec = decideCar(t, v, need, E[i], c, ctx);
+        let sun = dec.sun, grid = dec.grid, weak = 0;
+        const wasOn = lastKW[i] > 0.01;
+        // Pravilo 6: s soncem začne šele, ko presežek zdrži 15 min
+        dec.startDelay = false;
+        if (opt.hyst && sun > 0 && grid <= 1e-9 && !wasOn && t > 0 && prof.surplus[t - 1] < P_MIN && dec.must <= 0.005) { sun = 0; dec.startDelay = true; }
+        // šibko sonce pod 1,4 kW: uravnoteženi avto ga porabi, če tako ali tako kupuje iz omrežja
+        const sunAvail = Math.min(ctx.availNow, P);
+        if (!green && sun <= 1e-9 && grid > 1e-9 && sunAvail > 0.05) weak = Math.min(sunAvail, grid);
+        // Pravilo 6: kratek upad sonca premosti omrežje (največ 30 min)
+        dec.bridged = false;
+        if (opt.hyst && !green && sun <= 1e-9 && grid <= 1e-9 && wasOn && sunAvail > 0.05 && bridge[i] < BRIDGE_STEPS && dec.need > 0.05) {
+          grid = P_MIN; weak = Math.min(sunAvail, P_MIN); dec.bridged = true;
+        }
+        // avto je že čez napovedan odhod: polni s polno močjo, dokler ne odide
+        if (v.over) {
+          const sNow = Math.min(ctx.availNow, P);
+          sun = sNow >= P_MIN - 1e-9 ? sNow : 0; weak = 0;
+          grid = green ? 0 : P - sun;
+          if (!green && sNow > 0.05 && sun === 0) weak = Math.min(sNow, grid);
+          dec.mustR = green ? 0 : grid;
+        }
+        const finishing = need <= P_MIN * DT * v.f0 + 1e-9;            // zadnji del: 1,4 kW le del koraka
+        if (grid > 1e-9 && sun + grid < P_MIN && !finishing) grid = P_MIN - sun;   // najmanj 6 A skupaj
+        grid = Math.min(grid, P - sun);
+        dec.sunR = sun; dec.weak = weak; dec.want = Math.max(0, grid - weak); dec.finishing = finishing;
+        // zapis za naslednje avte: sonce zdaj in rezervacije za naprej
+        dec.hrs.forEach((k, q) => {
+          if (q > 0) {
+            ctx.availE[k] -= dec.sunPlan[q];
+            ctx.availO[k] = Math.max(ctx.availE[k], ctx.availO[k] - dec.sunPlan[q]);
+            const gp = dec.alloc[q] / (DT * dec.fr[q]);
+            ctx.planned[k] += gp; ctx.capLeft[k] -= gp;
+          }
+        });
+        ctx.availNow -= sun + weak;
+        dec.shared = (limitedNow && dec.sunNow > 0.05) || taken > 0.05;
+        dec.wasOn = wasOn;
+        decs[i] = dec;
+      });
+      return decs;
+    };
+    const tier = i => slack(i) < URGENT_H ? 0 : (cs[i].prio && opt.prio ? 1 : 2);
+    const order0 = opt.order === 'rr' ? active.slice()
+      : bySlack(active).sort((i, k) => tier(i) - tier(k) || slack(i) - slack(k) || i - k);
+    let order = order0, decs = plan(order0);
+    // zeleni avto, ki mu sonca ne bi bilo dovolj, ima pri soncu prednost
+    const promote = order0.filter((i, r) => cs[i].mode === 'green' && decs[i].gridNeed > 0.05 &&
+      order0.slice(0, r).some(j => cs[j].mode !== 'green' && decs[j].sunPlan.some((x, q) => x > 0.01 && decs[j].hrs[q] < V[i].dEff)));
+    if (promote.length) { order = promote.concat(order0.filter(i => !promote.includes(i))); decs = plan(order); }
+    /* Pravilo 5: razdelitev zdajšnje moči priključka. Nujni avti (manj kot 2 h rezerve ali varnostno pravilo)
+       po rezervi, ostali po vrsti: kdor najdlje ni dobil moči, je prvi; avto, ki polni, obdrži mesto 30 min. */
+    const urgent = i => slack(i) < URGENT_H || decs[i].why === 'safety' || decs[i].why === 'floor';
+    const pri = i => !urgent(i) && cs[i].prio && opt.prio && opt.order === 'v3';
+    const rrKey = i => (prevGrid[i] && runSteps[i] < ROT_STEPS) ? -1e6 + runSteps[i] : lastGrid[i];
+    const rrSort = list => list.slice().sort((i, k) => rrKey(i) - rrKey(k) || i - k);
+    let exec;
+    if (opt.order === 'llf') exec = bySlack(active);
+    else if (opt.order === 'rr') exec = rrSort(active);
+    else {
+      exec = bySlack(active.filter(urgent)).concat(bySlack(active.filter(pri)), rrSort(active.filter(i => !urgent(i) && !pri(i))));
+    }
+    let remSoft = softCap[t] - hotelNow, remHard = ST.fuse - hotelNow, carGrid = 0;
+    const G = {}, base = i => decs[i].sunR + decs[i].weak;
+    exec.forEach(i => { G[i] = 0; decs[i].overAgreed = false; });
+    const give = (i, x) => { if (x > Math.max(0, remSoft) + 1e-9) decs[i].overAgreed = true; G[i] += x; remSoft -= x; remHard -= x; };
+    // 1) nujni najprej: toliko, kolikor zahteva varnostno pravilo. Čez dogovorjeno moč sme le avto,
+    //    ki ima manj kot 2 h rezerve (kmalu odide); čez varovalke nikoli.
+    exec.forEach(i => {
+      const d = decs[i], mustG = Math.min(d.want, Math.max(0, d.mustR - d.weak));
+      if (mustG <= 1e-9) return;
+      const close = slack(i) < URGENT_H || V[i].over;
+      const lim = Math.max(0, close ? remHard : Math.min(remSoft, remHard));
+      let g = Math.min(mustG, lim);
+      if (base(i) + g < P_MIN - 1e-6 && !d.finishing) g = Math.min(P_MIN - base(i), d.want) <= lim + 1e-9 ? Math.min(P_MIN - base(i), d.want) : 0;
+      if (g < mustG - 1e-6 && close) out[i].hardLimited = true;
+      if (g > 1e-9) give(i, g);
+    });
+    // 1b) avti s prednostjo dobijo vso želeno moč pod dogovorjeno mejo
+    exec.forEach(i => {
+      const d = decs[i];
+      if (!pri(i) || d.want - G[i] <= 1e-9) return;
+      let x = Math.min(d.want - G[i], Math.max(0, Math.min(remSoft, remHard)));
+      if (base(i) + G[i] + x < P_MIN - 1e-6 && !d.finishing) x = 0;
+      if (x > 1e-9) give(i, x);
+    });
+    // 2) nato vsak, ki želi omrežje, najmanj 6 A, dokler jih gre pod dogovorjeno moč (po vrsti)
+    exec.forEach(i => {
+      const d = decs[i];
+      if (d.want - G[i] <= 1e-9 || base(i) + G[i] >= P_MIN - 1e-6) return;
+      const m = d.finishing ? d.want - G[i] : Math.min(d.want, P_MIN - base(i)) - G[i];
+      if (m <= Math.min(remSoft, remHard) + 1e-9) give(i, m);
+    });
+    // 3) preostanek po vrsti do želene moči
+    exec.forEach(i => {
+      const d = decs[i];
+      if (d.want - G[i] <= 1e-9 || (G[i] <= 1e-9 && base(i) < P_MIN - 1e-6 && !d.finishing)) return;
+      const x = Math.min(d.want - G[i], Math.max(0, Math.min(remSoft, remHard)));
+      if (x > 1e-9) give(i, x);
+    });
+    const ahead = [];
+    let qpos = 0;
+    exec.forEach((i, r) => {
+      const dec = decs[i], pf = out[i].pres[t], need = needOf(i);
+      let sun = dec.sunR, weak = dec.weak, gGrid = G[i];
+      const want = dec.want;
+      if (gGrid <= 1e-9 && !dec.finishing) { weak = 0; if (sun < P_MIN - 1e-6) sun = 0; }      // brez omrežja: le sonce, ki samo doseže 6 A
+      dec.capLimited = gGrid < want - 1e-6;
+      dec.queued = dec.capLimited && gGrid <= 1e-9;
+      if (dec.queued) dec.qpos = ++qpos;
+      dec.sun = sun + weak; dec.grid = gGrid; dec.kW = dec.sun + gGrid;
+      dec.waitedMin = (t - lastGrid[i]) * 15;
+      // izvedba: avto, ki odide sredi koraka, dobi le del načrtovane energije
+      let eSun = dec.sun * DT * pf, eGrid = gGrid * DT * pf;
+      if (eSun + eGrid > need) { const sc = need / (eSun + eGrid); eSun *= sc; eGrid *= sc; }
+      out[i].evPv[t] = eSun; out[i].evGrid[t] = eGrid;
+      carGrid += eGrid / DT;
+      if (dec.kW > EPS && eSun + eGrid >= need - 1e-6 && out[i].fullMin == null) {
+        out[i].fullMin = Math.round(dec.start + need / dec.kW * 60);
+      }
+      if (dec.queued) { out[i].waitMin += 15 * pf; out[i].queuedSteps = (out[i].queuedSteps || 0) + 1; }
+      if (lastKW[i] > 0.01 && dec.kW <= 0.01 && !dec.queued) out[i].stops++;
+      bridge[i] = dec.bridged ? bridge[i] + 1 : 0;
+      if (gGrid > 1e-9) { runSteps[i] = prevGrid[i] ? runSteps[i] + 1 : 1; lastGrid[i] = t; }
+      else if (want <= 1e-9) lastGrid[i] = Math.max(lastGrid[i], t);  // ne čaka na omrežje: ne nabira prednosti
+      else runSteps[i] = 0;
+      prevGrid[i] = gGrid > 1e-9;
+      lastKW[i] = dec.kW;
+      E[i] = Math.min(CAR.C, E[i] + eSun + eGrid);
+      ['sunPlan', 'alloc', 'hrs', 'fr'].forEach(k => delete dec[k]);
+      out[i].trace[t] = Object.assign(dec, { prio: cs[i].prio, rank: r + 1, nActive: exec.length, slack: slack(i), pres: pf,
+        urgent: urgent(i), ahead: ahead.slice(), yielded: promote.includes(i), block: prof.block[t],
+        softCap: softCap[t], fuse: ST.fuse, learned: es.w > 0 && Math.abs(es.cE - prof.cbar) > 0.1 });
+      ahead.push(i);
+    });
+    cs.forEach((c, i) => { if (out[i].pres[t] > 0) out[i].eEnd[t] = E[i]; if (!(out[i].pres[t] > 0)) { lastKW[i] = 0; prevGrid[i] = false; } });
+    site_.grid[t] = hotelNow + carGrid;
+    const over = site_.grid[t] - softCap[t];
+    if (over > 0.05) { site_.overSteps++; site_.maxOver = Math.max(site_.maxOver, over); }
+  }
+  // povzetek
+  let pvSum = 0, lPv = 0, peak = 0, peak0 = 0, evSun = 0, evGrid = 0;
+  for (let t = 0; t < NS; t++) {
+    pvSum += prof.pv[t] * DT;
+    lPv += Math.min(prof.pv[t], prof.load[t]) * DT;
+    peak0 = Math.max(peak0, prof.hg[t]);
+    peak = Math.max(peak, site_.grid[t]);
+  }
+  out.forEach((o, i) => {
+    const c = cs[i];
+    o.sPv = o.evPv.reduce((s, v) => s + v, 0);
+    o.sGrid = o.evGrid.reduce((s, v) => s + v, 0);
+    o.eDep = E[i];
+    o.socDep = E[i] / CAR.C;
+    evSun += o.sPv; evGrid += o.sGrid;
+    o.earlyMin = Math.max(0, c.dP * 15 - c.Dm);
+    o.lateMin = Math.max(0, c.Dm - c.dP * 15);
+    o.cfSoc = null;
+    const goal = c.target * CAR.C;
+    const maxE = c.soc0 * CAR.C + P * Math.max(0, c.dP * 15 - c.A) / 60;
+    if (E[i] >= goal - 0.05) o.outcome = 'target';
+    else {
+      if (o.earlyMin > 0 && opt.cf) {
+        const alt = cars.map((x, k) => k === i ? Object.assign({}, x, { devD: 0 }) : x);
+        o.cfSoc = runRules(prof, alt, ST, Object.assign({}, opt, { cf: false })).cars[i].socDep;
+      }
+      if (o.earlyMin > 0 && (o.cfSoc == null || o.cfSoc >= c.target - 0.004)) o.outcome = 'early';
+      else if (c.mode === 'green') o.outcome = 'green';
+      else if (maxE < goal - 0.05) o.outcome = 'time';
+      else if (o.hardLimited) o.outcome = 'limit';
+      else if (o.earlyMin > 0) o.outcome = 'early';
+      else o.outcome = 'fault';
+    }
+  });
+  return { cars: out, est, site: site_, pvSum, lPv, evSun, evGrid, peak, peak0,
+           sc: pvSum > 0.05 ? (lPv + evSun) / pvSum : null, sc0: pvSum > 0.05 ? lPv / pvSum : null };
+}
+
+
+/* ------------------------------------------------------------------
+   Vmesnik (V4: 15-minutni koraki, priključek, vrsta, prednost)
+------------------------------------------------------------------- */
+const $ = id => document.getElementById(id);
+const fmt = (x, d = 1) => x.toFixed(d).replace('.', ',');
+const pct = (x, d = 0) => fmt(x * 100, d) + ' %';
+const hh = hod => String(hod).padStart(2, '0') + '.00';
+const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+/* čas v minutah od 12.00 prvega dne */
+const clk = m => { const t = H0 * 60 + Math.round(m); return String(Math.floor(t / 60) % 24).padStart(2, '0') + '.' + String(t % 60).padStart(2, '0'); };
+const dayM = m => (H0 * 60 + m) < 1440 ? 1 : 2;
+const dur = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? h + ' h' + (r ? ' ' + r + ' min' : '') : r + ' min'; };
+const stepLbl = s => clk(15 * s) + '–' + clk(15 * s + 15);
+const dayS = s => dayM(15 * s);
+/* korak iz dneva in ure (za prednastavitve) */
+const at_ = (day, h, m = 0) => ((day - 1) * 24 + h - H0) * SPH + m / 15;
+const LET = ['A', 'B', 'C', 'D'];
+const WX = { jasno: 'jasno', spremenljivo: 'spremenljivo', oblacno: 'oblačno' };
+/* slovenske oblike: 1, 2, 3–4, 5+ */
+const plural = (n, f) => { const m = Math.abs(n) % 100; return m === 1 ? f[0] : m === 2 ? f[1] : (m === 3 || m === 4) ? f[2] : f[3]; };
+const kW = x => fmt(x) + ' kW';
+
+const IC = {
+  green: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13C3 7 7 3 13 3c0 6-4 10-10 10zM3 13l5.5-5.5"/></svg>',
+  bal: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M5 13.5h6M2.5 5h11M2.5 5L1 9.5h3zM13.5 5L12 9.5h3z"/></svg>',
+  min: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l5 2v4.1c0 3.1-2.1 5.2-5 6.3-2.9-1.1-5-3.2-5-6.3V3.8z"/></svg>',
+  ok: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>',
+  clock: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>',
+  warn: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6.5 11.5h-13zM8 6.5v3.5M8 12v.01"/></svg>',
+  plug: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 1.5v3.5M10.5 1.5v3.5M3.5 5h9v2.5a4.5 4.5 0 01-9 0zM8 12v2.5"/></svg>',
+  queue: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h7M2.5 12h4"/></svg>',
+  prio: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg>',
+};
+const MODE = {
+  green: { name: 'Zeleno', long: 'zeleno', desc: 'Samo sonce, brez omrežja. Avto ob odhodu morda ne doseže cilja.' },
+  bal:   { name: 'Uravnoteženo', long: 'uravnoteženo', desc: 'Pravila 1–6: sonce najprej, iz omrežja le primanjkljaj v cenejšem bloku.' },
+  min:   { name: 'Minimum', long: 'zajamčen minimum', desc: 'Pod 50 % takoj polni s polno močjo, nato po pravilih 1–6.' },
+};
+const MODE_POS = { green: 0, bal: 1, min: 2 };
+const MODE_ORDER = ['green', 'bal', 'min'];
+
+const SITE0 = { season: 'jesen', kWp: 15, loadAvg: 3 };
+const GRID0 = { fuseA: 25, ag1: 7, ag2: 10 };
+const CARS0 = [
+  { arr: 17, dep: 8, soc0: 0.35, mode: 'bal', target: 1 },
+  { arr: 19, dep: 13, soc0: 0.30, mode: 'bal', target: 1 },
+  { arr: 18, dep: 16, soc0: 0.50, mode: 'green', target: 1 },
+  { arr: 21, dep: 10, soc0: 0.20, mode: 'min', target: 1 },
+];
+const QCARS = [
+  { arr: 17, dep: 8, soc0: 0.35, mode: 'bal', target: 1 },
+  { arr: 19, dep: 9, soc0: 0.30, mode: 'bal', target: 1 },
+  { arr: 18, dep: 10, soc0: 0.40, mode: 'bal', target: 1 },
+  { arr: 21, dep: 8, soc0: 0.45, mode: 'bal', target: 1 },
+];
+const withMode = (k, m) => CARS0.map((c, i) => i === k ? { ...c, mode: m } : c);
+const withTarget = t => CARS0.map((c, i) => i < 2 ? { ...c, target: t[i] } : c);
+const withPrio = (cars, k) => cars.map((c, i) => i === k ? { ...c, prio: true } : c);
+const P = (scn, n, cars, sel, step, timeSeed = 1, grid = GRID0) => ({ scn: { ...SITE0, ...scn }, n, cars, sel, step, timeSeed, grid });
+const PRESETS = {
+  osnovni:   P({ forecast: 'jasno', weather: 'jasno', seed: 1 }, 3, CARS0, 1, at_(2, 10)),
+  obljuba:   P({ forecast: 'jasno', weather: 'oblacno', seed: 1 }, 3, CARS0, 1, at_(2, 8)),
+  prestroga: P({ forecast: 'oblacno', weather: 'jasno', seed: 1 }, 3, CARS0, 1, at_(2, 2)),
+  stirje:    P({ forecast: 'spremenljivo', weather: 'spremenljivo', seed: 17 }, 4, CARS0, 2, at_(2, 12)),
+  vrsta:     P({ forecast: 'spremenljivo', weather: 'spremenljivo', seed: 17 }, 4, QCARS, 0, at_(2, 0, 15), 1, { fuseA: 20, ag1: 6, ag2: 6 }),
+  zima:      P({ season: 'zima', forecast: 'jasno', weather: 'jasno', seed: 1 }, 3, CARS0, 0, at_(1, 21), 1, { fuseA: 25, ag1: 5, ag2: 9 }),
+  prednost:  P({ season: 'zima', forecast: 'jasno', weather: 'jasno', seed: 1 }, 3, withPrio(CARS0, 1), 1, at_(1, 20, 30)),
+  vrstaP:    P({ forecast: 'spremenljivo', weather: 'spremenljivo', seed: 17 }, 4, withPrio(QCARS, 1), 1, at_(1, 22, 30), 1, { fuseA: 20, ag1: 6, ag2: 6 }),
+  cilj:      P({ forecast: 'jasno', weather: 'jasno', seed: 1 }, 3, withTarget([0.8, 0.9]), 0, at_(2, 2)),
+  prej:      P({ forecast: 'jasno', weather: 'jasno', seed: 1 }, 3, CARS0, 1, at_(2, 12), 2),
+  minimum:   P({ forecast: 'jasno', weather: 'jasno', seed: 1 }, 3, withMode(1, 'min'), 1, at_(1, 19, 45)),
+  en:        P({ forecast: 'jasno', weather: 'jasno', seed: 1 }, 1, [CARS0[1], CARS0[0], CARS0[2], CARS0[3]], 0, at_(2, 10)),
+  poletje:   P({ season: 'poletje', forecast: 'jasno', weather: 'jasno', seed: 2 }, 3, CARS0, 1, at_(2, 8)),
+};
+const STEP = {
+  n:       { min: 1, max: 4, step: 1, get: () => S.n, set: v => { S.n = v; if (S.sel >= v) S.sel = v - 1; }, show: v => String(v) },
+  arr:     { min: 12, max: 23, step: 1, get: () => S.cars[S.sel].arr, set: v => { S.cars[S.sel].arr = v; }, show: v => hh(v) },
+  dep:     { min: 5, max: 19, step: 1, get: () => S.cars[S.sel].dep, set: v => { S.cars[S.sel].dep = v; }, show: v => hh(v) },
+  soc0:    { min: 0.2, max: 0.9, step: 0.05, get: () => S.cars[S.sel].soc0, set: v => { S.cars[S.sel].soc0 = v; if (S.cars[S.sel].target < v + 0.05) S.cars[S.sel].target = Math.min(1, v + 0.1); }, show: v => pct(v) },
+  target:  { min: 0.5, max: 1, step: 0.05, get: () => S.cars[S.sel].target, set: v => { S.cars[S.sel].target = Math.max(v, Math.min(1, S.cars[S.sel].soc0 + 0.05)); }, show: v => pct(v) },
+  kWp:     { min: 5, max: 30, step: 1, get: () => S.scn.kWp, set: v => { S.scn.kWp = v; }, show: v => v + ' kWp' },
+  loadAvg: { min: 1.5, max: 8, step: 0.5, get: () => S.scn.loadAvg, set: v => { S.scn.loadAvg = v; }, show: v => fmt(v) + ' kW' },
+  ag1:     { min: 3, max: 22, step: 1, get: () => S.grid.ag1, set: v => { S.grid.ag1 = v; if (S.grid.ag2 < v) S.grid.ag2 = v; }, show: v => v + ' kW' },
+  ag2:     { min: 3, max: 22, step: 1, get: () => S.grid.ag2, set: v => { S.grid.ag2 = v; if (S.grid.ag1 > v) S.grid.ag1 = v; }, show: v => v + ' kW' },
+};
+
+const clonePreset = k => { const p = PRESETS[k]; return { scn: { ...p.scn }, grid: { ...p.grid }, n: p.n, cars: p.cars.map(c => ({ ...c })),
+  sel: p.sel, step: p.step, timing: true, timeSeed: p.timeSeed, preset: k }; };
+let S = clonePreset('osnovni');
+let prof, R, SITE, playing = false, playTimer = null, strip = null;
+
+/* ---------- izračun ---------- */
+function compute() {
+  prof = buildProfiles(S.scn);
+  SITE = { fuse: FUSES[S.grid.fuseA], ag1: S.grid.ag1, ag2: S.grid.ag2 };
+  const devs = drawDevs(S.timeSeed, 4);
+  const cars = S.cars.slice(0, S.n).map((c, i) => ({ ...c, devA: S.timing ? devs[i].a : 0, devD: S.timing ? devs[i].d : 0 }));
+  R = runRules(prof, cars, SITE);
+  R.cars.forEach(c => {
+    c.csPv = new Array(NS).fill(0); c.csGrid = new Array(NS).fill(0);
+    let p = 0, g = 0;
+    for (let s = 0; s < NS; s++) { p += c.evPv[s]; g += c.evGrid[s]; c.csPv[s] = p; c.csGrid[s] = g; }
+    c.base = c.soc0 * CAR.C;
+  });
+  S.step = clamp(S.step, 0, NS - 1);
+  S.sel = clamp(S.sel, 0, S.n - 1);
+}
+/* Stanje avta v koraku s: baterija na začetku koraka (ali ob prihodu) in kaj v tem koraku počne. */
+function at(c, s) {
+  if (c.pres[s] > 0) {
+    const tr = c.trace[s];
+    return { phase: 'in', E: c.e[s], sun: s ? c.csPv[s - 1] : 0, grid: s ? c.csGrid[s - 1] : 0, base: c.base, tr,
+             useSun: tr.sun > 0.005, useGrid: tr.grid > 0.005, full: !!tr.full };
+  }
+  if (c.A >= 15 * s + 15) return { phase: 'away' };
+  return { phase: 'gone', E: c.eDep, sun: c.sPv, grid: c.sGrid, base: c.base };
+}
+const actionText = tr => tr.full ? 'na cilju'
+  : tr.queued ? 'v vrsti (' + tr.qpos + '.)'
+  : tr.sun > 0.005 && tr.grid > 0.005 ? 'sonce ' + fmt(tr.sun) + ' + omrežje ' + kW(tr.grid)
+  : tr.sun > 0.005 ? 's sonca ' + kW(tr.sun) : tr.grid > 0.005 ? 'iz omrežja ' + kW(tr.grid) : 'čaka';
+/* Prosta moč pod dogovorjeno mejo, ko pride avto na vrsto (hotel in avti pred njim so jo že vzeli). */
+function freeBefore(tr, s) {
+  let used = prof.hg[s];
+  tr.ahead.forEach(k => { const t2 = R.cars[k].trace[s]; if (t2) used += t2.grid || 0; });
+  return tr.softCap - used;
+}
+/* Katera pravila je avto uporabil v tem koraku. */
+function firedRules(tr) {
+  const f = [], green = tr.mode === 'green';
+  if (tr.sun > 0.005) f.push(1);
+  if (tr.learned) f.push(2);
+  if (!green && (tr.why === 'firm' || (tr.grid <= 0.005 && !tr.queued && (tr.gridNeed > 0.005 || tr.sun <= 0.005)))) f.push(3);
+  if (tr.why === 'safety' || tr.over) f.push(4);
+  if (tr.queued || tr.capLimited || (tr.shared && tr.ahead.length) || tr.yielded || (tr.prio && tr.nActive > 1)) f.push(5);
+  if (tr.startDelay || tr.bridged || tr.queued) f.push(6);
+  if (green || tr.why === 'floor' || tr.target < 1 || tr.prio) f.push(7);
+  return f;
+}
+const listRules = f => (f.length === 1 ? 'Pravilo ' : f.length === 2 ? 'Pravili ' : 'Pravila ') +
+  (f.length > 1 ? f.slice(0, -1).join(', ') + ' in ' + f[f.length - 1] : String(f[0]));
+const blockName = b => 'blok ' + b;
+const cheapestAhead = tr => { // prvi korak v načrtu za omrežje
+  return tr.chosen && tr.chosen.length ? tr.chosen[0] : null;
+};
+
+/* ---------- kontrole ---------- */
+function buildSelSeg() {
+  $('sel-seg').innerHTML = LET.slice(0, S.n).map((l, i) => `<button type="button" id="sel-${i}" data-val="${i}">Avto ${l}</button>`).join('');
+}
+function renderControls() {
+  for (const key in STEP) {
+    const cfg = STEP[key], v = cfg.get();
+    $(key + '-out').textContent = cfg.show(v);
+    const [dn, up] = document.querySelector('.stepper[data-key="' + key + '"]').querySelectorAll('button');
+    dn.disabled = v <= cfg.min + 1e-9; up.disabled = v >= cfg.max - 1e-9;
+  }
+  buildSelSeg();
+  document.querySelectorAll('.seg').forEach(seg => {
+    const key = seg.dataset.key;
+    const cur = key === 'sel' ? String(S.sel) : key === 'fuseA' ? String(S.grid.fuseA) : S.scn[key];
+    seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.val === cur)));
+  });
+  $('preset').value = S.preset;
+  $('fuse-kw').textContent = '3 × ' + S.grid.fuseA + ' A = ' + kW(FUSES[S.grid.fuseA]);
+  const c = R.cars[S.sel];
+  $('arr-act').textContent = S.timing ? 'dejansko ' + clk(c.A) : 'dejansko ob napovedanem času';
+  $('dep-act').textContent = 'naslednji dan' + (S.timing ? ' · dejansko ' + clk(c.Dm) : '');
+  $('timing').setAttribute('aria-checked', String(S.timing));
+  $('timing-txt').textContent = S.timing ? 'vklopljeno' : 'izklopljeno';
+  $('shuffle-times').disabled = !S.timing;
+  let a = NS, d = 0;
+  R.cars.forEach(c => { a = Math.min(a, c.a); d = Math.max(d, c.d); });
+  const inp = $('step');
+  inp.style.setProperty('--a', (a / (NS - 1) * 100).toFixed(2) + '%');
+  inp.style.setProperty('--d', (Math.min(d - 1, NS - 1) / (NS - 1) * 100).toFixed(2) + '%');
+}
+function changed() { S.preset = 'po-meri'; compute(); renderAll(); }
+/* Način polnjenja za avto i; stikalo je pod sliko avta. */
+function setMode(i, m) {
+  S.sel = i;
+  if (S.cars[i].mode !== m) { S.cars[i].mode = m; changed(); }
+  else selectCar(i);
+  const b = document.querySelector('#bay-' + i + ' .tri button[data-val="' + m + '"]');
+  if (b) b.focus();
+}
+/* Prednost za avto i; stikalo je pod načinom polnjenja. */
+function togglePrio(i) {
+  S.sel = i;
+  S.cars[i].prio = !S.cars[i].prio;
+  changed();
+  const b = document.querySelector('#bay-' + i + ' .prio-btn');
+  if (b) b.focus();
+}
+function bindControls() {
+  document.querySelectorAll('.stepper').forEach(box => {
+    const cfg = STEP[box.dataset.key];
+    const [dn, up] = box.querySelectorAll('button');
+    const move = dir => { cfg.set(clamp(Math.round((cfg.get() + dir * cfg.step) * 100) / 100, cfg.min, cfg.max)); changed(); };
+    dn.addEventListener('click', () => move(-1));
+    up.addEventListener('click', () => move(1));
+  });
+  document.querySelectorAll('.seg').forEach(seg => {
+    const key = seg.dataset.key;
+    seg.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (key === 'sel') { selectCar(+b.dataset.val); return; }
+      if (key === 'fuseA') { S.grid.fuseA = +b.dataset.val; changed(); return; }
+      S.scn[key] = b.dataset.val; changed();
+    });
+  });
+  $('preset').addEventListener('change', e => {
+    if (!PRESETS[e.target.value]) return;
+    S = clonePreset(e.target.value);
+    compute(); renderAll();
+  });
+  $('timing').addEventListener('click', () => { S.timing = !S.timing; changed(); });
+  $('shuffle-times').addEventListener('click', () => { S.timeSeed = (S.timeSeed * 37 + 11) % 99991; changed(); });
+  $('shuffle').addEventListener('click', () => { S.scn.seed = (S.scn.seed * 31 + 7) % 99991; changed(); });
+  $('step').addEventListener('input', e => setStep(+e.target.value));
+  $('play').addEventListener('click', () => playing ? stopPlay() : startPlay());
+}
+function selectCar(i) {
+  S.sel = clamp(i, 0, S.n - 1);
+  renderControls(); renderBays(); renderDecision(); renderStrip(); renderLog();
+}
+
+/* ---------- čas ---------- */
+function setStep(s) { S.step = clamp(s, 0, NS - 1); renderCursor(); }
+function startPlay() {
+  let a = NS, d = 0;
+  R.cars.forEach(c => { a = Math.min(a, c.a); d = Math.max(d, c.d); });
+  const end = Math.min(NS - 1, d);
+  if (S.step >= end) setStep(Math.max(0, a - 2));
+  playing = true; renderPlay();
+  playTimer = setInterval(() => { if (S.step >= end) { stopPlay(); return; } setStep(S.step + 1); }, 420);
+}
+function stopPlay() { playing = false; clearInterval(playTimer); renderPlay(); }
+function renderPlay() {
+  $('play-txt').textContent = playing ? 'Premor' : 'Predvajaj';
+  $('play-ico').setAttribute('d', playing ? 'M2 1h3v10H2zM7 1h3v10H7z' : 'M2 1l9 5-9 5z');
+  $('play').setAttribute('aria-label', playing ? 'Ustavi predvajanje' : 'Predvajaj potek noči');
+}
+
+/* ---------- prizor ---------- */
+const rgb = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+const mixc = (a, b, t) => { const A = rgb(a), B = rgb(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const carGridAt = s => R.cars.reduce((a, c) => a + c.evGrid[s] / DT, 0);
+
+function renderScene() {
+  const s = S.step, t = (stepHod(s) + DT / 2) % 24, sea = SEASONS[S.scn.season], hod = Math.floor(stepHod(s));
+  const light = x => clearSkyAt(((x % 24) + 24) % 24, S.scn.season) / sea.peak;
+  const L = light(t);
+  const m = L > 0 ? 0.3 + 0.7 * Math.pow(L, 0.8) : (light(t - 0.75) > 0 || light(t + 0.75) > 0 ? 0.12 : 0);
+  const clear = prof.clear[s];
+  const cl = clear > 0.05 ? clamp(1 - prof.pv[s] / clear, 0, 1) : (S.scn.weather === 'jasno' ? 0.03 : S.scn.weather === 'oblacno' ? 0.86 : 0.45);
+
+  $('skyTop').setAttribute('stop-color', mixc('#070e26', mixc('#4f9be0', '#8795a8', cl), m));
+  $('skyBot').setAttribute('stop-color', mixc('#17234d', mixc('#cfe5f8', '#cdd4dc', cl), m));
+  $('ridgeFar').setAttribute('fill', mixc('#0e1836', mixc('#86a9cc', '#9aa7b6', cl), m));
+  $('ridgeNear').setAttribute('fill', mixc('#0a1128', mixc('#5b82a8', '#7f8c9b', cl), m));
+  $('ground').setAttribute('fill', mixc('#0d1424', mixc('#7f93aa', '#838f9d', cl), m));
+  $('hotelWall').setAttribute('fill', mixc('#252f47', '#eef1f5', m));
+  $('hotelRoof').setAttribute('fill', mixc('#161d30', '#6f7c8f', m));
+  const night = m < 0.35, wins = $('wins');
+  wins.setAttribute('fill', night ? '#ffd27a' : '#7fa6cc');
+  wins.setAttribute('opacity', night ? (hod >= 17 || hod === 0 ? 0.95 : hod <= 5 ? 0.25 : 0.7) : 0.9);
+  $('clouds').setAttribute('fill', mixc('#2a3553', '#ffffff', m));
+  $('clouds').setAttribute('opacity', (cl * 0.95).toFixed(2));
+  const dark = clamp(1 - m * 4, 0, 1) * (1 - 0.8 * cl);
+  $('stars').setAttribute('opacity', dark.toFixed(2));
+  $('moon').setAttribute('opacity', dark.toFixed(2));
+  const sun = $('sun');
+  let sx = t < 12 ? 560 : 950;
+  if (L > 0) {
+    const f = (t - sea.sr) / (sea.ss - sea.sr);
+    sx = 560 + f * 390;
+    sun.setAttribute('transform', 'translate(' + sx.toFixed(1) + ',' + (222 - Math.sin(Math.PI * f) * 178).toFixed(1) + ')');
+    sun.setAttribute('opacity', (1 - 0.8 * cl).toFixed(2));
+  } else sun.setAttribute('opacity', 0);
+  const tw = m > 0 && m < 0.62 ? clamp(1 - Math.abs(m - 0.3) / 0.32, 0, 1) : 0;
+  $('glow').setAttribute('cx', sx.toFixed(0));
+  $('glow').setAttribute('opacity', (tw * 0.9 * (1 - 0.7 * cl)).toFixed(2));
+
+  const pv = prof.pv[s], load = prof.load[s], sur = prof.surplus[s], hotelGrid = prof.hg[s], cars = carGridAt(s);
+  const total = R.site.grid[s], cap = R.site.softCap[s], over = total > cap + 0.05;
+  $('pvGlint').setAttribute('opacity', clamp(pv / (S.scn.kWp * 0.5), 0, 1).toFixed(2));
+  $('pvVal').textContent = 'sonce ' + kW(pv);
+  $('wireVal').textContent = 'v hotel ' + kW(hotelGrid);
+  $('wireFlow').style.display = hotelGrid > 0.05 ? '' : 'none';
+  $('feedFlow').style.display = sur > 0.05 ? '' : 'none';
+  $('railSunFlow').style.display = sur > 0.05 ? '' : 'none';
+  $('railSunCap').textContent = sur > 0.05 ? 'presežek sonca · ' + kW(sur) : 'ni presežka sonca';
+  $('railGridCap').textContent = 'omrežje v avte · ' + kW(cars);
+
+  $('c-pv').textContent = kW(pv);
+  $('c-load').textContent = kW(load);
+  $('c-sur').textContent = kW(sur);
+  $('c-fc').textContent = WX[S.scn.forecast];
+  $('c-wx').textContent = WX[S.scn.weather];
+  $('c-blk').textContent = String(prof.block[s]);
+  $('c-draw').textContent = fmt(total) + ' / ' + kW(cap);
+  $('chip-draw').classList.toggle('over', over);
+
+  let plugged = 0;
+  R.cars.forEach(c => { if (c.pres[s] > 0) plugged++; });
+  $('clock').textContent = stepLbl(s);
+  $('clock-sub').textContent = dayS(s) + '. dan · ' + blockName(prof.block[s]) + ' · priklopljeni: ' + plugged + ' od ' + S.n;
+  $('step').value = s;
+}
+
+/* ---------- polnilna mesta ---------- */
+const CAR_BODY = 'M2 50V34q0-7 8-9l20-4q16-18 40-19h36q18 1 30 17l26 5q12 3 12 14v12q0 4-4 4H6q-4 0-4-4z';
+function buildBays() {
+  const box = $('bays');
+  box.className = 'bays n' + S.n;
+  box.innerHTML = R.cars.map((c, i) => `
+    <article class="bay" id="bay-${i}" data-i="${i}">
+      <h3><button type="button" class="bay-sel" aria-label="Avto ${LET[i]}: pokaži odločanje">Avto ${LET[i]}</button></h3>
+      <span class="qbadge" hidden></span>
+      <svg viewBox="0 0 230 136" aria-hidden="true">
+        <line class="stub s-sun" x1="16" y1="0" x2="16" y2="22"/>
+        <line class="stub s-grid" x1="27" y1="0" x2="27" y2="22"/>
+        <rect class="chg-box" x="8" y="22" width="27" height="32" rx="5"/>
+        <circle class="chg-led" cx="21.5" cy="34" r="4.5"/>
+        <rect class="chg-post" x="18.5" y="54" width="6" height="71"/>
+        <path class="cable" d="M35 44C52 44 40 100 54 98"/>
+        <line class="gnd" x1="0" y1="125.5" x2="230" y2="125.5"/>
+        <g transform="translate(50,60)"><g class="car">
+          <clipPath id="clip-${i}"><path d="${CAR_BODY}"/></clipPath>
+          <g class="car-fill" clip-path="url(#clip-${i})">
+            <rect class="car-empty" x="0" y="0" width="178" height="56"/>
+            <rect class="car-base" x="2" y="0" width="0" height="56"/>
+            <rect class="car-sun" x="2" y="0" width="0" height="56"/>
+            <rect class="car-grid" x="2" y="0" width="0" height="56"/>
+          </g>
+          <path class="car-win" d="M52 21q8-12 20-13h16v13zM94 8h12q12 1 22 13H94z"/>
+          <path class="car-out" d="${CAR_BODY}"/>
+          <line class="car-tgt" x1="0" x2="0" y1="-7" y2="47"/>
+          <circle class="car-wheel" cx="38" cy="54" r="11.5"/><circle class="car-hub" cx="38" cy="54" r="4.5"/>
+          <circle class="car-wheel" cx="136" cy="54" r="11.5"/><circle class="car-hub" cx="136" cy="54" r="4.5"/>
+        </g></g>
+      </svg>
+      <div class="bay-mode">
+        <div class="tri tri-bay" role="radiogroup" aria-label="Način polnjenja za Avto ${LET[i]}" data-pos="${MODE_POS[c.mode]}">
+          <span class="tri-thumb" aria-hidden="true"></span>
+          ${MODE_ORDER.map(m => `<button type="button" role="radio" data-val="${m}" aria-checked="${m === c.mode}" tabindex="${m === c.mode ? 0 : -1}" title="${MODE[m].name}: ${MODE[m].desc}">${IC[m]}<span class="tl">${MODE[m].name}</span></button>`).join('')}
+        </div>
+        <span class="mname">${MODE[c.mode].long}</span>
+      </div>
+      <button type="button" class="prio-btn" role="switch" aria-checked="${!!c.prio}" aria-label="Prednost za Avto ${LET[i]}" title="Prednost: polni takoj s polno močjo, pred avti, ki se izmenjujejo; nujnih ne prehiti">${IC.prio}<span>Prednost</span></button>
+      <p class="desc">prihod ${clk(c.A)} · odhod ${clk(c.Dm)} · cilj ${pct(c.target)}${c.prio ? ' · prednost' : ''}</p>
+      <p class="now"></p>
+      <div class="socline"><b>–</b><span></span></div>
+      <div class="mix"></div>
+      <p class="slack"></p>
+    </article>`).join('');
+}
+function renderBays() {
+  const s = S.step;
+  R.cars.forEach((c, i) => {
+    const el = $('bay-' + i), st = at(c, s), q = sel => el.querySelector(sel);
+    el.classList.toggle('sel', i === S.sel);
+    q('.bay-sel').setAttribute('aria-pressed', String(i === S.sel));
+    const tr = st.phase === 'in' ? st.tr : null;
+    const useSun = !!tr && st.useSun, useGrid = !!tr && st.useGrid;
+    q('.stub.s-sun').classList.toggle('on', useSun);
+    q('.stub.s-grid').classList.toggle('on', useGrid);
+    const main = useSun && (!useGrid || tr.sun >= tr.grid) ? 'sun' : useGrid ? 'grid' : null;
+    const cable = q('.cable');
+    cable.classList.toggle('on', !!main);
+    cable.classList.toggle('s-sun', main === 'sun'); cable.classList.toggle('s-grid', main === 'grid');
+    cable.style.visibility = st.phase === 'in' ? 'visible' : 'hidden';
+    const led = q('.chg-led');
+    led.classList.toggle('s-sun', main === 'sun'); led.classList.toggle('s-grid', main === 'grid');
+    led.classList.toggle('s-q', !!tr && !!tr.queued);
+    const car = q('.car');
+    car.classList.toggle('away', st.phase === 'away'); car.classList.toggle('gone', st.phase === 'gone');
+    const Wc = 172, f = v => (st.phase === 'away' ? 0 : v / CAR.C * Wc);
+    const wb = f(st.base), ws = f(st.sun), wg = f(st.grid);
+    const set = (sel, x, w) => { const r = q(sel); r.setAttribute('x', x.toFixed(1)); r.setAttribute('width', Math.max(0, w).toFixed(1)); };
+    set('.car-base', 2, wb); set('.car-sun', 2 + wb, ws); set('.car-grid', 2 + wb + ws, wg);
+    const tg = q('.car-tgt'), tx = (2 + c.target * Wc).toFixed(1);
+    tg.setAttribute('x1', tx); tg.setAttribute('x2', tx);
+    tg.style.display = c.target < 0.999 && st.phase !== 'away' ? '' : 'none';
+    // značka vrste
+    const qb = q('.qbadge');
+    if (tr && tr.queued) { qb.hidden = false; qb.innerHTML = IC.queue + 'v vrsti · ' + tr.qpos + '.'; qb.className = 'qbadge'; }
+    else if (tr && tr.overAgreed) { qb.hidden = false; qb.innerHTML = IC.warn + 'nad dogovorjeno'; qb.className = 'qbadge over'; }
+    else if (tr && tr.capLimited && tr.kW > 0.005) { qb.hidden = false; qb.innerHTML = IC.plug + 'omejeno'; qb.className = 'qbadge'; }
+    else qb.hidden = true;
+    let now;
+    if (st.phase === 'away') now = 'še ni prispel';
+    else if (st.phase === 'gone') now = 'odpeljal ob ' + clk(c.Dm);
+    else if (useSun && useGrid) now = '<i class="dot s-sun"></i>sonce <b>' + fmt(tr.sun) + '</b> + <i class="dot s-grid"></i>omrežje <b>' + kW(tr.grid) + '</b>';
+    else if (useSun) now = '<i class="dot s-sun"></i>s sonca <b>' + kW(tr.sun) + '</b>';
+    else if (useGrid) now = '<i class="dot s-grid"></i>iz omrežja <b>' + kW(tr.grid) + '</b>';
+    else if (st.full) now = 'na cilju, ne polni';
+    else if (tr.queued) now = '<i class="dot s-q"></i>čaka v vrsti, <b>' + tr.qpos + '.</b>';
+    else if (tr.startDelay) now = 'čaka, da sonce zdrži';
+    else now = 'čaka';
+    q('.now').innerHTML = now;
+    q('.socline b').textContent = st.phase === 'away' ? '–' : pct(st.E / CAR.C);
+    q('.socline span').textContent = st.phase === 'away' ? '' : fmt(st.E) + ' od 16 kWh' + (c.target < 0.999 ? ' · cilj ' + pct(c.target) : '');
+    q('.mix').innerHTML = st.phase === 'away' ? '&nbsp;' :
+      '<span><i class="dot s-sun"></i>sonce <b>' + fmt(st.sun) + '</b></span><span><i class="dot s-grid"></i>omrežje <b>' + fmt(st.grid) + '</b> kWh</span>';
+    let sl = ' ';
+    if (tr && !st.full) {
+      sl = tr.over ? 'po napovedanem odhodu' : 'rezerva ' + fmt(Math.max(0, tr.slack)) + ' h' + (tr.urgent ? ' · nujen' : tr.prio ? ' · prednost' : '');
+      if (tr.nActive > 1) sl += ' · ' + tr.rank + '. od ' + tr.nActive;
+    }
+    q('.slack').textContent = sl;
+  });
+}
+
+/* ---------- izid ob odhodu ---------- */
+function outcomeHtml(c) {
+  const pl = clk(c.dP * 15), miss = fmt(Math.max(0, c.target * CAR.C - c.eDep)), goal = c.target < 0.999 ? 'cilj ' + pct(c.target) : 'poln';
+  const extra = (c.waitMin > 0 ? ` V vrsti je čakal ${dur(c.waitMin)}.` : '') + (c.stops > 0 ? ` Polnjenje se je ustavilo ${c.stops}-krat.` : '');
+  if (c.outcome === 'target') {
+    let t = `S sonca ${fmt(c.sPv)} kWh, iz omrežja ${fmt(c.sGrid)} kWh.`;
+    if (c.lateMin > 0) t += ` Odšel ${dur(c.lateMin)} pozneje od napovedi (${pl}).`;
+    else if (c.earlyMin > 0) t += ` Odšel ${dur(c.earlyMin)} prej od napovedi (${pl}), a je bil že na cilju.`;
+    else t += ' Odšel ob napovedanem času.';
+    return `<span class="st st-good">${IC.ok}${goal}</span>${t}${extra}`;
+  }
+  if (c.outcome === 'early') return `<span class="st">${IC.clock}odšel prej · ni napaka polnilnice</span>` +
+    `Odšel ${dur(c.earlyMin)} pred napovedanim odhodom (${pl}). Do cilja manjka ${miss} kWh.` +
+    (c.cfSoc != null ? ` Ob ${pl} bi bil napolnjen na ${pct(c.cfSoc)}.` : '') + extra;
+  if (c.outcome === 'green') return `<span class="st">${IC.green}zeleno · premalo sonca</span>` +
+    `Gost je izbral samo sonce. S sonca je dobil ${fmt(c.sPv)} kWh, do cilja manjka ${miss} kWh.` +
+    (c.earlyMin > 0 && c.cfSoc != null ? ` Odšel je tudi ${dur(c.earlyMin)} prej, a bi bil tudi ob ${pl} le na ${pct(c.cfSoc)}.` : '') + extra;
+  if (c.outcome === 'time') return `<span class="st">${IC.clock}premalo časa</span>` +
+    `Tudi s polno močjo od prihoda (${clk(c.A)}) do napovedanega odhoda (${pl}) ne bi dosegel cilja. Manjka ${miss} kWh.`;
+  if (c.outcome === 'limit') return `<span class="st">${IC.plug}omejitev priključka</span>` +
+    `Varovalke niso dopuščale več moči za vse avte hkrati. Do cilja manjka ${miss} kWh.` + extra;
+  return `<span class="st st-bad">${IC.warn}napaka polnilnice</span>Avto je imel dovolj časa, a ni dosegel cilja. Manjka ${miss} kWh.` + extra;
+}
+const outcomePlain = c => outcomeHtml(c).replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<span class="st[^"]*">([^<]*)<\/span>/, '').trim();
+
+/* ---------- odločitev izbranega avta ---------- */
+function renderDecision() {
+  const i = S.sel, c = R.cars[i], s = S.step, st = at(c, s);
+  $('d-title').textContent = 'Kako se odloči Avto ' + LET[i] + ' ob ' + clk(15 * s);
+  const steps = $('d-steps'), msg = $('d-msg'), tag = $('d-rule');
+  for (let r = 1; r <= 7; r++) $('rule-' + r).classList.remove('fired');
+  const showMsg = t => { steps.hidden = true; msg.hidden = false; msg.textContent = t; tag.hidden = true; };
+  const plArr = hh(S.cars[i].arr);
+  if (st.phase === 'away') return showMsg('Avto ' + LET[i] + ' pride ob ' + clk(c.A) + (S.timing ? ' (napovedano ' + plArr + ')' : '') + '. Pravila začnejo veljati, ko je priklopljen.');
+  if (st.phase === 'gone') return showMsg('Avto ' + LET[i] + ' je odpeljal ob ' + clk(c.Dm) + ' z ' + fmt(c.eDep) + ' kWh v bateriji (' + pct(c.socDep) + '). ' + outcomePlain(c));
+  if (st.full) return showMsg('Avto ' + LET[i] + ' je dosegel cilj (' + pct(c.target) + '). Ne polni več; sonce in moč priključka prepusti drugim.');
+  const tr = st.tr, es = R.est[s], green = tr.mode === 'green', pl = clk(c.dP * 15);
+  steps.hidden = false; msg.hidden = true; tag.hidden = false;
+
+  $('st1-v').textContent = fmt(tr.need) + ' kWh';
+  let t1 = 'cilj ' + pct(c.target) + ' · v bateriji ' + fmt(st.E) + ' kWh · ';
+  t1 += tr.over ? 'napovedani odhod (' + pl + ') je minil' : 'do napovedanega odhoda ' + dur(tr.Dh * 60);
+  if (c.A > 15 * s) t1 += ' · priklopljen ob ' + clk(c.A);
+  $('st1-t').textContent = t1;
+
+  $('st2-v').textContent = fmt(tr.sunE) + ' kWh';
+  let t2 = (tr.sunNow >= P_MIN ? 'zdaj ' + kW(tr.sunNow) : tr.sunNow > 0.05 ? 'zdaj le ' + kW(tr.sunNow) + ', pod 1,4 kW' : 'zdaj ni presežka') + ' · ';
+  t2 += tr.prio && !green ? 'prednost: na prihodnje sonce ne čaka' : tr.sunHours > 0 ? 'po oceni še ' + dur(tr.sunHours * 60) + ' sonca' : 'po oceni do odhoda ni več sonca';
+  if (tr.learned) t2 += ' · meritve kažejo ' + (es.cE < prof.cbar ? 'manj' : 'več') + ' sonca od napovedi';
+  if (tr.sunO > tr.sunE + 0.05) t2 += ' · ob jasnem nebu do ' + fmt(tr.sunO) + ' kWh';
+  if (tr.yielded) t2 += ' · kot zeleni avto ima prednost pri soncu';
+  else if (tr.shared && tr.ahead.length) t2 += ' · sonce si deli z drugimi avti';
+  $('st2-t').textContent = t2;
+
+  $('st3-v').textContent = fmt(tr.gridNeed) + ' kWh';
+  const first = cheapestAhead(tr);
+  $('st3-t').textContent = tr.gridNeed <= 0.005 ? 'sonce po oceni pokrije vse'
+    : green ? 'zeleni način: iz omrežja ne kupi; brez več sonca bo ob odhodu toliko manjkalo'
+    : tr.prio ? 'prednost: kupi takoj s polno močjo; ne čaka na cenejši blok ali jutranje sonce'
+    : (tr.deferred > 0.05 ? 'zanesljivi del ' + fmt(tr.firm) + ' kWh, negotovi ' + fmt(tr.deferred) + ' kWh počaka na jutro' : 'manjka ' + fmt(tr.need) + ' − sonce ' + fmt(tr.sunE))
+      + (first != null && tr.firm > 0.005 ? ' · načrt: od ' + clk(15 * first) + ', ' + blockName(prof.block[first]) : '');
+
+  // priključek: koliko moči je še prostega, ko pride avto na vrsto
+  const free = freeBefore(tr, s), cap = tr.softCap;
+  $('st4-v').textContent = kW(Math.max(0, free));
+  let t4 = 'dogovorjena moč v bloku ' + tr.block + ': ' + kW(cap) + ' · hotel ' + kW(prof.hg[s]);
+  const ah = tr.ahead.filter(k => { const t2 = R.cars[k].trace[s]; return t2 && t2.grid > 0.005; });
+  if (ah.length) t4 += ' · pred njim ' + ah.map(k => 'Avto ' + LET[k] + ' ' + kW(R.cars[k].trace[s].grid)).join(', ');
+  if (tr.nActive > 1) t4 += ' · ' + tr.rank + '. na vrsti' + (tr.urgent ? ' (nujen)' : tr.prio ? ' (prednost)' : '');
+  $('st4-t').textContent = t4;
+
+  const hasSun = tr.sun > 0.005, hasGrid = tr.grid > 0.005;
+  let v5 = '', t5;
+  if (hasSun) v5 += '<span><i class="dot s-sun"></i>s sonca ' + kW(tr.sun) + '</span>';
+  if (hasGrid) v5 += '<span><i class="dot s-grid"></i>' + (hasSun ? '+ omrežje ' : 'iz omrežja ') + kW(tr.grid) + '</span>';
+  if (!hasSun && !hasGrid) v5 = tr.queued ? 'v vrsti' : 'čaka';
+  const leftover = tr.shared && tr.ahead.length && !tr.yielded && tr.sun < Math.min(CAR.Pmax, tr.need / DT) - 0.05;
+  if (tr.queued) {
+    t5 = 'želi ' + kW(tr.want) + ' iz omrežja, prostih je le ' + kW(Math.max(0, free)) + '; pod 1,4 kW (6 A) ne more polniti, zato čaka ' + tr.qpos + '. v vrsti'
+       + (tr.waitedMin > 0 ? ' · brez omrežja že ' + dur(tr.waitedMin) : '');
+  } else if (green) {
+    t5 = hasSun ? (leftover ? 'dobi ostanek presežka; nujnejši avto je vzel prvi' : 'zeleni način: polni samo s soncem')
+       : tr.startDelay ? 'presežek se je šele pojavil; začne, ko zdrži 15 min' : 'zeleni način: čaka na sonce';
+  } else if (hasSun && hasGrid) {
+    t5 = tr.bridged ? 'sonce je za hip upadlo: omrežje premosti, da se polnjenje ne prekine'
+       : tr.why === 'floor' ? 'pod 50 %: sonce dopolni z omrežjem do polne moči'
+       : tr.why === 'safety' ? (tr.over ? 'napovedani odhod je minil: polna moč, dokler avto ne odide' : 'časa zmanjkuje: sonce dopolni z omrežjem')
+       : tr.prio ? 'prednost: sonce dopolni z omrežjem do polne moči'
+       : tr.sun < P_MIN ? 'šibko sonce porabi skupaj z omrežjem, skupaj vsaj 1,4 kW'
+       : 'sonca je premalo: zanesljivi del dokupi počasi iz omrežja';
+  } else if (hasSun) {
+    t5 = leftover ? 'dobi ostanek presežka; nujnejši avto je vzel prvi' : 'presežek je, sonce ima prednost';
+  } else if (hasGrid) {
+    t5 = tr.bridged ? 'sonce je za hip upadlo: omrežje premosti, da se polnjenje ne prekine'
+       : tr.why === 'floor' ? 'baterija je pod 50 %: najprej zajamčen minimum'
+       : tr.why === 'safety' ? (tr.over ? 'napovedani odhod je minil: polna moč, dokler avto ne odide' : 'časa zmanjkuje: polni z večjo močjo')
+       : tr.prio ? 'prednost: polni takoj s polno močjo, ne čaka na cenejši blok'
+       : 'cenejši blok in malo porabe: zanesljivi del kupuje počasi';
+  } else if (tr.startDelay) {
+    t5 = 'presežek se je šele pojavil; začne, ko zdrži 15 min';
+  } else if (tr.firm > 0.005 && first != null) {
+    t5 = 'zanesljivi del bo kupil od ' + clk(15 * first) + ' (' + blockName(prof.block[first]) + '), ko je omrežnina nižja in hotel porabi manj';
+  } else if (tr.deferred > 0.05) {
+    t5 = 'negotovi del čaka na jutro, ko bo jasno, koliko sonca bo';
+  } else t5 = 'sonca zdaj ni, omrežja ne potrebuje';
+  if (!tr.queued && tr.capLimited && tr.kW > 0.005) t5 += ' · omejeno s prosto močjo priključka';
+  if (tr.overAgreed) t5 += ' · kmalu odide, zato sme čez dogovorjeno moč, a ne čez varovalke';
+  if (!tr.over && tr.pres < tr.f0 - 1e-3) t5 += ' · gost odide ob ' + clk(c.Dm) + ', prej od napovedi; polnilnica tega ne ve';
+  $('st5-v').innerHTML = v5; $('st5-t').textContent = t5;
+  $('st5-v').classList.toggle('two', hasSun && hasGrid);
+
+  const fired = firedRules(tr);
+  tag.textContent = fired.length ? listRules(fired) : 'brez dejanja';
+  fired.forEach(r => $('rule-' + r).classList.add('fired'));
+}
+
+/* ---------- graf ---------- */
+function niceMax(v) { for (const n of [2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 30, 40]) if (v <= n) return n; return Math.ceil(v / 10) * 10; }
+function renderStrip() {
+  const box = $('strip-box');
+  const W = Math.max(680, Math.floor(box.clientWidth));
+  const ML = 98, MR = 128, PW = W - ML - MR, col = PW / NS;
+  const y0 = 30, sunH = 62, gap1 = 34, drawH = 84, blkH = 12, rowsGap = 34, RH = 46, rowGap = 20;
+  const drawTop = y0 + sunH + gap1, blkTop = drawTop + drawH + 6, rowsTop = blkTop + blkH + rowsGap;
+  const rowY = i => rowsTop + i * (RH + rowGap);
+  const bottom = rowY(S.n - 1) + RH + 12;
+  const H = bottom + 36;
+  const x = sIdx => ML + sIdx * col;
+  const f1 = v => v.toFixed(1);
+  let s = '';
+  const step = (arr, yf) => { let d = `M${f1(x(0))} ${f1(yf(arr[0]))}`; for (let k = 0; k < NS; k++) d += `V${f1(yf(arr[k]))}H${f1(x(k + 1))}`; return d; };
+
+  // 1) presežek sonca: napoved in dejansko
+  let mx = 0; for (let k = 0; k < NS; k++) mx = Math.max(mx, prof.surplus[k], prof.fc[k]);
+  const top = niceMax(Math.max(mx, 1)), yk = v => y0 + sunH - v / top * sunH;
+  for (const v of [0, top / 2, top]) {
+    s += `<line class="${v === 0 ? 'g-axis' : 'g-hair'}" x1="${ML}" x2="${ML + PW}" y1="${f1(yk(v))}" y2="${f1(yk(v))}"/>`;
+    s += `<text x="${ML - 8}" y="${f1(yk(v) + 4)}" text-anchor="end" class="t-mono">${fmt(v, v % 1 ? 1 : 0)}${v === top ? ' kW' : ''}</text>`;
+  }
+  const acP = step(prof.surplus, yk);
+  s += `<path class="sur" d="${acP}V${f1(yk(0))}H${f1(x(0))}z"/><path class="pv-line" d="${acP}"/><path class="ld-line" d="${step(prof.fc, yk)}"/>`;
+  s += `<text x="${ML}" y="${y0 - 12}" class="t-ink2">Presežek sonca</text>`;
+
+  // 2) odjem iz omrežja: hotel + avti, dogovorjena moč, varovalke
+  const tot = R.site.grid, hot = prof.hg;
+  let gm = 0; for (let k = 0; k < NS; k++) gm = Math.max(gm, tot[k], R.site.softCap[k]);
+  const fuse = SITE.fuse, showFuse = fuse <= gm * 1.35;
+  const gTop = niceMax(Math.max((showFuse ? fuse : gm) * 1.08, 2)), yg = v => drawTop + drawH - Math.min(v, gTop) / gTop * drawH;
+  for (const v of [0, gTop / 2, gTop]) {
+    s += `<line class="${v === 0 ? 'g-axis' : 'g-hair'}" x1="${ML}" x2="${ML + PW}" y1="${f1(yg(v))}" y2="${f1(yg(v))}"/>`;
+    s += `<text x="${ML - 8}" y="${f1(yg(v) + 4)}" text-anchor="end" class="t-mono">${fmt(v, v % 1 ? 1 : 0)}${v === gTop ? ' kW' : ''}</text>`;
+  }
+  s += `<path class="a-hotel" d="${step(hot, yg)}V${f1(yg(0))}H${f1(x(0))}z"/>`;
+  // avti nad hotelom
+  let carD = `M${f1(x(0))} ${f1(yg(hot[0]))}`;
+  for (let k = 0; k < NS; k++) carD += `V${f1(yg(tot[k]))}H${f1(x(k + 1))}`;
+  for (let k = NS - 1; k >= 0; k--) carD += `V${f1(yg(hot[k]))}H${f1(x(k))}`;
+  s += `<path class="a-cars" d="${carD}z"/>`;
+  // preseganje dogovorjene moči
+  for (let k = 0; k < NS; k++) {
+    const ov = tot[k] - R.site.softCap[k];
+    if (ov > 0.05) s += `<rect class="a-over" x="${f1(x(k))}" y="${f1(yg(tot[k]))}" width="${f1(col)}" height="${f1(yg(R.site.softCap[k]) - yg(tot[k]))}"/>`;
+  }
+  s += `<path class="cap-line" d="${step(R.site.softCap, yg)}"/>`;
+  if (showFuse) s += `<line class="fuse-line" x1="${ML}" x2="${ML + PW}" y1="${f1(yg(fuse))}" y2="${f1(yg(fuse))}"/>`;
+  s += `<text x="${ML}" y="${drawTop - 12}" class="t-ink2">Odjem iz omrežja</text>`;
+  s += `<text x="${ML + PW}" y="${drawTop - 12}" text-anchor="end">${showFuse ? 'varovalke ' + kW(fuse) : 'varovalke ' + kW(fuse) + ', nad grafom'}</text>`;
+
+  // 3) časovni bloki
+  for (let k = 0; k < NS;) {
+    let e = k; while (e < NS && prof.block[e] === prof.block[k]) e++;
+    const b = prof.block[k], w = x(e) - x(k);
+    s += `<rect class="blk blk-${b}" x="${f1(x(k) + 0.5)}" y="${blkTop}" width="${f1(Math.max(0, w - 1))}" height="${blkH}" rx="2"/>`;
+    if (w > 18) s += `<text x="${f1(x(k) + w / 2)}" y="${blkTop + 9.5}" text-anchor="middle" class="blk-t blk-t${b}">${b}</text>`;
+    k = e;
+  }
+  s += `<text x="${ML - 8}" y="${blkTop + 10}" text-anchor="end">blok</text>`;
+
+  // 4) vrstice avtov: energija v bateriji ob koncu koraka
+  R.cars.forEach((c, i) => {
+    const y = rowY(i), yb = y + RH, xa = x(c.A / 15), xd = x(c.Dm / 15), xp = x(c.dP);
+    const ye = v => yb - v / CAR.C * RH;
+    s += `<rect class="win" x="${f1(xa)}" y="${y}" width="${f1(xd - xa)}" height="${RH}"/>`;
+    s += `<line class="g-hair" x1="${ML}" x2="${ML + PW}" y1="${y}" y2="${y}"/><line class="g-axis" x1="${ML}" x2="${ML + PW}" y1="${yb}" y2="${yb}"/>`;
+    s += `<text x="0" y="${y + 18}" class="t-ink ${i === S.sel ? 't-b' : ''}" style="font-size:13px">Avto ${LET[i]}${c.prio ? ' ★' : ''}</text><text x="0" y="${y + 34}">${clk(c.A)}–${clk(c.Dm)}</text>`;
+    if (i === S.sel) s += `<rect class="b-ink" x="${ML - 14}" y="${y + 4}" width="4" height="${RH - 8}" rx="2"/>`;
+    const ks = []; for (let k = 0; k < NS; k++) if (c.pres[k] > 0) ks.push(k);
+    if (ks.length) {
+      const k0 = ks[0], k1 = ks[ks.length - 1];
+      const xs = k => k === k0 ? xa : x(k), xe = k => k === k1 ? xd : x(k + 1);
+      const layer = (fn, fn0, cls) => {
+        let d = `M${f1(xs(k0))} ${f1(ye(fn0(k0)))}`;
+        ks.forEach(k => { d += `V${f1(ye(fn(k)))}H${f1(xe(k))}`; });
+        for (let n = ks.length - 1; n >= 0; n--) { const k = ks[n]; d += `V${f1(ye(fn0(k)))}H${f1(xs(k))}`; }
+        s += `<path class="${cls}" d="${d}z"/>`;
+      };
+      layer(() => c.base, () => 0, 'b-base');
+      layer(k => c.base + c.csPv[k], () => c.base, 'b-sun');
+      layer(k => c.base + c.csPv[k] + c.csGrid[k], k => c.base + c.csPv[k], 'b-grid');
+      // ciljni SoC
+      const yt = ye(c.target * CAR.C);
+      if (c.target < 0.999) s += `<line class="tgt-line" x1="${f1(xa)}" x2="${f1(xd)}" y1="${f1(yt)}" y2="${f1(yt)}"/>`;
+      // koraki v vrsti
+      ks.forEach(k => { const t2 = c.trace[k]; if (t2 && t2.queued) s += `<rect class="q-mark" x="${f1(x(k) + 0.5)}" y="${yb + 4}" width="${f1(Math.max(1, col - 1))}" height="4" rx="1"/>`; });
+    }
+    s += `<line class="pl-dep" x1="${f1(xp)}" x2="${f1(xp)}" y1="${y - 4}" y2="${yb + 2}"/>`;
+    const ex = ML + PW + 12;
+    s += `<text x="${ex}" y="${y + 18}" class="t-ink t-b t-mono" style="font-size:13.5px">${pct(c.socDep)}</text>`;
+    if (c.target < 0.999) s += `<text x="${ex + 44}" y="${y + 18}" class="t-mono">/ ${pct(c.target)}</text>`;
+    s += `<circle class="b-sun" cx="${ex + 4}" cy="${y + 31}" r="4"/><text x="${ex + 12}" y="${y + 35}" class="t-ink2 t-mono">${fmt(c.sPv)}</text>`;
+    s += `<circle class="b-grid" cx="${ex + 50}" cy="${y + 31}" r="4"/><text x="${ex + 58}" y="${y + 35}" class="t-ink2 t-mono">${fmt(c.sGrid)} kWh</text>`;
+  });
+  s += `<text x="${ML + PW + 12}" y="${rowsTop - 10}" class="t-ink2">ob odhodu</text><text x="0" y="${rowsTop - 10}" class="t-ink2">v bateriji</text>`;
+
+  const xm = x((24 - H0) * SPH);
+  s += `<line class="g-axis" x1="${f1(xm)}" x2="${f1(xm)}" y1="${bottom + 2}" y2="${bottom + 30}"/>`;
+  for (let k = 0; k <= NS; k += 2 * SPH) s += `<text x="${f1(x(k))}" y="${bottom + 14}" text-anchor="middle" class="t-mono">${String(Math.round(stepHod(k))).padStart(2, '0')}</text>`;
+  s += `<text x="${f1((x(0) + xm) / 2)}" y="${bottom + 30}" text-anchor="middle">1. dan</text><text x="${f1((xm + x(NS)) / 2)}" y="${bottom + 30}" text-anchor="middle">2. dan</text>`;
+
+  s += `<rect id="cur" class="cursor" x="0" y="${y0}" width="${f1(Math.max(col, 2))}" height="${bottom - y0}"/><path id="cur-top" class="cursor-top" d="M0 0h8l-4 6z"/>`;
+  for (let k = 0; k < NS; k++) s += `<rect class="hit" data-s="${k}" x="${f1(x(k))}" y="${y0}" width="${f1(col + 0.3)}" height="${bottom - y0 + 16}"/>`;
+
+  const svg = $('strip');
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Presežek sonca, odjem iz omrežja z dogovorjeno močjo, časovni bloki in energija v baterijah avtov po 15 minutah');
+  svg.innerHTML = s;
+  strip = { ML, col, y0, W };
+  renderStripCursor();
+}
+function renderStripCursor() {
+  if (!strip) return;
+  const cx = strip.ML + S.step * strip.col;
+  $('cur').setAttribute('x', cx.toFixed(1));
+  $('cur-top').setAttribute('transform', `translate(${(cx + strip.col / 2 - 4).toFixed(1)},${strip.y0 - 8})`);
+}
+function tipHtml(k) {
+  let t = `<b>${stepLbl(k)}</b> · ${dayS(k)}. dan · ${blockName(prof.block[k])}<hr>`;
+  t += `<div class="tl"><span>Presežek, napoved</span><b>${kW(prof.fc[k])}</b></div><div class="tl"><span>Presežek, dejansko</span><b>${kW(prof.surplus[k])}</b></div><hr>`;
+  t += `<div class="tl"><span>Hotel iz omrežja</span><b>${kW(prof.hg[k])}</b></div><div class="tl"><span>Avti iz omrežja</span><b>${kW(carGridAt(k))}</b></div>`;
+  t += `<div class="tl"><span>Skupaj / dogovorjena</span><b>${fmt(R.site.grid[k])} / ${kW(R.site.softCap[k])}</b></div><hr>`;
+  R.cars.forEach((c, i) => {
+    const st = at(c, k);
+    const a = st.phase === 'away' ? 'ni priklopljen' : st.phase === 'gone' ? 'odpeljal · ' + pct(c.socDep)
+      : actionText(st.tr) + ' · ' + pct(c.eEnd[k] / CAR.C);
+    t += `<div class="tl"><span>Avto ${LET[i]}</span><b>${a}</b></div>`;
+  });
+  return t;
+}
+function bindStrip() {
+  const svg = $('strip'), tip = $('tip');
+  svg.addEventListener('click', e => { const r = e.target.closest('.hit'); if (r) setStep(+r.dataset.s); });
+  svg.addEventListener('mousemove', e => {
+    const r = e.target.closest('.hit');
+    if (!r) { tip.hidden = true; return; }
+    const k = +r.dataset.s;
+    tip.innerHTML = tipHtml(k); tip.hidden = false;
+    const cx = strip.ML + k * strip.col;
+    const left = cx + strip.col + 270 > strip.W ? cx - 270 : cx + strip.col + 10;
+    tip.style.left = Math.max(4, left) + 'px'; tip.style.top = '20px';
+  });
+  svg.addEventListener('mouseleave', () => { tip.hidden = true; });
+}
+
+/* ---------- dnevnik polnilnic: ena vrstica na avto ---------- */
+const tcell = m => `<b>${clk(m)}</b><small>${dayM(m)}. dan</small>`;
+const bcell = (soc, e) => `<b>${pct(soc)}</b><small>${fmt(e)} kWh</small>`;
+/* Stanje vrstice ob koncu izbranega koraka. */
+function logRow(c, i, end) {
+  const cs = S.cars[i];
+  const arrived = c.A < end, left = c.Dm <= end;
+  let tArr = '', tDep = '', bArr = '', bDep = '', note;
+  if (!arrived) {
+    note = `Avto še ni prispel. Napovedan prihod ${hh(cs.arr)}, odhod jutri ob ${hh(cs.dep)}.`;
+  } else {
+    tArr = tcell(c.A);
+    bArr = bcell(c.soc0, c.base);
+    if (left) {
+      tDep = tcell(c.Dm);
+      bDep = bcell(c.socDep, c.eDep);
+      note = outcomeHtml(c);
+    } else {
+      const k = Math.min(NS - 1, Math.floor((end - 1) / 15)), tr = c.trace[k], eNow = c.eEnd[k];
+      const dev = c.A - (cs.arr - H0) * 60;
+      note = dev ? `Prišel ${dur(Math.abs(dev))} ${dev > 0 ? 'pozneje' : 'prej'} od napovedi (${hh(cs.arr)}). ` : 'Prišel ob napovedanem času. ';
+      if (c.fullMin != null && c.fullMin <= end) note += `Cilj dosežen ob ${clk(c.fullMin)}. `;
+      else if (tr) note += (tr.queued ? `<span class="st">${IC.queue}v vrsti · ${tr.qpos}.</span>Moči priključka ni dovolj za vse. `
+        : tr.sun > 0.005 && tr.grid > 0.005 ? `Polni s sonca ${kW(tr.sun)} in iz omrežja ${kW(tr.grid)}. `
+        : tr.sun > 0.005 ? `Polni s sonca ${kW(tr.sun)}. ` : tr.grid > 0.005 ? `Polni iz omrežja ${kW(tr.grid)}. ` : 'Čaka. ');
+      let waited = 0; for (let q = 0; q <= k; q++) if (c.trace[q] && c.trace[q].queued) waited += 15 * c.pres[q];
+      if (waited > 0) note += `Doslej v vrsti ${dur(waited)}. `;
+      note += `Ob ${clk(end)}: ${pct(eNow / CAR.C)} (${fmt(eNow)} kWh). Napovedan odhod ${hh(cs.dep)}.`;
+    }
+  }
+  const state = !arrived ? 'wait' : left ? 'left' : 'here';
+  return `<tr class="st-${state}${i === S.sel ? ' sel' : ''}" data-i="${i}">` +
+    `<td class="car"><b>${LET[i]}</b></td><td class="tm">${tArr}</td><td class="tm">${tDep}</td>` +
+    `<td class="mode"><span>${IC[c.mode]}${MODE[c.mode].long}</span><small>cilj ${pct(c.target)}${c.prio ? ' · prednost' : ''}</small></td>` +
+    `<td class="batt">${bArr}</td><td class="batt">${bDep}</td><td class="note">${note}</td></tr>`;
+}
+function renderLog() {
+  const end = 15 * S.step + 15;
+  $('log-tbody').innerHTML = R.cars.map((c, i) => logRow(c, i, end)).join('');
+  $('log-sub').textContent = 'stanje ob ' + clk(end) + ', ' + dayM(end - 1) + '. dan';
+}
+function bindLog() {
+  $('log-tbody').addEventListener('click', e => { const tr = e.target.closest('tr[data-i]'); if (tr) selectCar(+tr.dataset.i); });
+}
+
+/* ---------- izid ---------- */
+function renderTiles() {
+  const ok = R.cars.filter(c => c.outcome === 'target').length, tot = R.evSun + R.evGrid;
+  const by = k => R.cars.map((c, i) => c.outcome === k ? 'Avto ' + LET[i] : null).filter(Boolean);
+  const parts = [];
+  if (by('early').length) parts.push('odšel prej: ' + by('early').join(', '));
+  if (by('green').length) parts.push('zeleno, premalo sonca: ' + by('green').join(', '));
+  if (by('time').length) parts.push('premalo časa: ' + by('time').join(', '));
+  if (by('limit').length) parts.push('omejitev priključka: ' + by('limit').join(', '));
+  const faults = by('fault').length;
+  const t6 = (parts.length ? parts.join(' · ') : 'vsi avti so dosegli cilj') + ' · napak polnilnice: ' + faults;
+  const waitTot = R.cars.reduce((a, c) => a + c.waitMin, 0);
+  const tile = (k, v, t) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="t">${t}</div></div>`;
+  const ov = R.site.overSteps;
+  $('tiles').innerHTML =
+    tile('Lastna raba sonca', R.sc == null ? '–' : pct(R.sc), R.sc0 == null ? 'v oknu ni sonca' : 'brez avtov ' + pct(R.sc0)) +
+    tile('V avte s sonca', fmt(R.evSun) + ' kWh', tot > 0.05 ? pct(R.evSun / tot) + ' vse napolnjene energije' : '&nbsp;') +
+    tile('V avte iz omrežja', fmt(R.evGrid) + ' kWh', tot > 0.05 ? pct(R.evGrid / tot) + ' vse napolnjene energije' : '&nbsp;') +
+    tile('Največja 15-min moč', kW(R.peak), 'hotel sam ' + kW(R.peak0) + ' · varovalke ' + kW(SITE.fuse)) +
+    tile('Nad dogovorjeno močjo', ov ? dur(ov * 15) : 'nikoli', ov ? 'največ za ' + kW(R.site.maxOver) + ' · v vrsti skupaj ' + dur(waitTot) : (waitTot ? 'v vrsti skupaj ' + dur(waitTot) : 'nihče ni čakal v vrsti')) +
+    tile('Na cilju ob odhodu', ok + ' od ' + S.n, t6);
+}
+
+/* ---------- skupaj ---------- */
+function renderCursor() { renderScene(); renderBays(); renderDecision(); renderStripCursor(); renderLog(); }
+function renderAll() {
+  buildBays(); renderControls(); renderScene(); renderBays(); renderDecision(); renderStrip(); renderLog(); renderTiles();
+}
+function boot(data) {
+  if (data && data.scn && Array.isArray(data.cars)) {
+    S = { scn: { ...S.scn, ...data.scn }, grid: { ...GRID0, ...(data.grid || {}) }, n: clamp(data.n | 0, 1, 4),
+          cars: S.cars.map((c, i) => ({ ...c, ...(data.cars[i] || {}) })),
+          sel: data.sel | 0, step: typeof data.step === 'number' ? data.step : S.step,
+          timing: data.timing !== false, timeSeed: typeof data.timeSeed === 'number' ? data.timeSeed : 1,
+          preset: typeof data.preset === 'string' ? data.preset : 'po-meri' };
+    S.cars.forEach(c => { if (!MODE[c.mode]) c.mode = 'bal'; if (!(c.target > 0)) c.target = 1; c.prio = !!c.prio; });
+    if (!FUSES[S.grid.fuseA]) S.grid.fuseA = 25;
+  }
+  compute();
+  bindControls(); bindStrip(); bindLog();
+  $('bays').addEventListener('click', e => {
+    const bay = e.target.closest('.bay'); if (!bay) return;
+    const i = +bay.dataset.i, m = e.target.closest('.tri button');
+    if (e.target.closest('.prio-btn')) togglePrio(i);
+    else if (m) setMode(i, m.dataset.val); else selectCar(i);
+  });
+  $('bays').addEventListener('keydown', e => {
+    const tri = e.target.closest('.tri'); if (!tri) return;
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const i = +tri.closest('.bay').dataset.i;
+    setMode(i, MODE_ORDER[clamp(MODE_ORDER.indexOf(S.cars[i].mode) + d, 0, 2)]);
+  });
+  renderAll();
+  let rt = null;
+  const onResize = () => { clearTimeout(rt); rt = setTimeout(renderStrip, 80); };
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(onResize).observe($('strip-box'));
+  else window.addEventListener('resize', onResize);
+}
+
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ scn: S.scn, grid: S.grid, n: S.n, cars: S.cars, sel: S.sel, step: S.step, timing: S.timing, timeSeed: S.timeSeed, preset: S.preset }));
+if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
+
+})();
+</script>
+</body>
+</html>
